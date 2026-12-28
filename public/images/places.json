@@ -1,0 +1,832 @@
+[
+  {
+    "category": "landmark",
+    "district": "黄浦区",
+    "name": "豫园"
+  },
+  {
+    "category": "landmark",
+    "district": "黄浦区",
+    "name": "外滩"
+  },
+  {
+    "category": "landmark",
+    "district": "黄浦区",
+    "name": "上海博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "黄浦区",
+    "name": "城隍庙"
+  },
+  {
+    "category": "landmark",
+    "district": "黄浦区",
+    "name": "上海市历史博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "武康大楼"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "龙华寺"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "徐家汇天主堂"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "徐家汇书院"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "龙美术馆（西岸馆）"
+  },
+  {
+    "category": "landmark",
+    "district": "徐汇区",
+    "name": "上海电影博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "静安区",
+    "name": "静安寺"
+  },
+  {
+    "category": "landmark",
+    "district": "静安区",
+    "name": "上海自然博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "静安区",
+    "name": "上海展览中心"
+  },
+  {
+    "category": "landmark",
+    "district": "静安区",
+    "name": "四行仓库抗战纪念馆"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "东方明珠"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "上海中心"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "迪士尼乐园"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "上海博物馆东馆"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "浦东美术馆"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "上海科技馆"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "上海天文馆"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "上海野生动物园"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "海昌海洋公园"
+  },
+  {
+    "category": "landmark",
+    "district": "浦东新区",
+    "name": "新场古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "虹口区",
+    "name": "上海邮政博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "虹口区",
+    "name": "鲁迅纪念馆"
+  },
+  {
+    "category": "landmark",
+    "district": "虹口区",
+    "name": "多伦现代美术馆"
+  },
+  {
+    "category": "landmark",
+    "district": "虹口区",
+    "name": "1933老场坊"
+  },
+  {
+    "category": "landmark",
+    "district": "虹口区",
+    "name": "孔公馆"
+  },
+  {
+    "category": "landmark",
+    "district": "长宁区",
+    "name": "刘海粟美术馆"
+  },
+  {
+    "category": "landmark",
+    "district": "长宁区",
+    "name": "程十发美术馆"
+  },
+  {
+    "category": "landmark",
+    "district": "长宁区",
+    "name": "上海动物园"
+  },
+  {
+    "category": "landmark",
+    "district": "长宁区",
+    "name": "凌空SOHO"
+  },
+  {
+    "category": "landmark",
+    "district": "普陀区",
+    "name": "玉佛禅寺"
+  },
+  {
+    "category": "landmark",
+    "district": "普陀区",
+    "name": "真如寺"
+  },
+  {
+    "category": "landmark",
+    "district": "闵行区",
+    "name": "七宝古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "闵行区",
+    "name": "召稼楼古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "闵行区",
+    "name": "上海韩湘水博园"
+  },
+  {
+    "category": "landmark",
+    "district": "嘉定区",
+    "name": "嘉定孔庙"
+  },
+  {
+    "category": "landmark",
+    "district": "嘉定区",
+    "name": "南翔古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "嘉定区",
+    "name": "上海汽车博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "松江区",
+    "name": "广富林文化遗址"
+  },
+  {
+    "category": "landmark",
+    "district": "松江区",
+    "name": "上海欢乐谷"
+  },
+  {
+    "category": "landmark",
+    "district": "松江区",
+    "name": "上海影视乐园"
+  },
+  {
+    "category": "landmark",
+    "district": "松江区",
+    "name": "方塔园"
+  },
+  {
+    "category": "landmark",
+    "district": "松江区",
+    "name": "泗泾南村映雪书店"
+  },
+  {
+    "category": "landmark",
+    "district": "青浦区",
+    "name": "朱家角古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "青浦区",
+    "name": "上海大观园"
+  },
+  {
+    "category": "landmark",
+    "district": "青浦区",
+    "name": "东方绿舟"
+  },
+  {
+    "category": "landmark",
+    "district": "金山区",
+    "name": "枫泾古镇"
+  },
+  {
+    "category": "landmark",
+    "district": "金山区",
+    "name": "上海乐高乐园"
+  },
+  {
+    "category": "landmark",
+    "district": "金山区",
+    "name": "金山城市沙滩"
+  },
+  {
+    "category": "landmark",
+    "district": "奉贤区",
+    "name": "碧海金沙"
+  },
+  {
+    "category": "landmark",
+    "district": "奉贤区",
+    "name": "上海之鱼"
+  },
+  {
+    "category": "landmark",
+    "district": "奉贤区",
+    "name": "奉贤博物馆"
+  },
+  {
+    "category": "landmark",
+    "district": "宝山区",
+    "name": "宝山寺"
+  },
+  {
+    "category": "landmark",
+    "district": "宝山区",
+    "name": "淞沪抗战纪念馆"
+  },
+  {
+    "category": "park",
+    "district": "黄浦区",
+    "name": "复兴公园"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "上海植物园"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "桂林公园"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "东安公园"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "徐汇滨江（西岸自然艺术公园/滨江绿地）"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "襄阳公园"
+  },
+  {
+    "category": "park",
+    "district": "徐汇区",
+    "name": "兴国路小游园 / 华山绿地"
+  },
+  {
+    "category": "park",
+    "district": "静安区",
+    "name": "静安雕塑公园"
+  },
+  {
+    "category": "park",
+    "district": "浦东新区",
+    "name": "世纪公园"
+  },
+  {
+    "category": "park",
+    "district": "浦东新区",
+    "name": "世博文化公园（含双子山 & 温室花园）"
+  },
+  {
+    "category": "park",
+    "district": "浦东新区",
+    "name": "申园"
+  },
+  {
+    "category": "park",
+    "district": "浦东新区",
+    "name": "滴水湖"
+  },
+  {
+    "category": "park",
+    "district": "浦东新区",
+    "name": "南汇嘴观海公园"
+  },
+  {
+    "category": "park",
+    "district": "杨浦区",
+    "name": "共青国家森林公园"
+  },
+  {
+    "category": "park",
+    "district": "杨浦区",
+    "name": "复兴岛公园"
+  },
+  {
+    "category": "park",
+    "district": "杨浦区",
+    "name": "新江湾城生态走廊"
+  },
+  {
+    "category": "park",
+    "district": "杨浦区",
+    "name": "江湾公园"
+  },
+  {
+    "category": "park",
+    "district": "长宁区",
+    "name": "中山公园"
+  },
+  {
+    "category": "park",
+    "district": "长宁区",
+    "name": "北新泾绿道"
+  },
+  {
+    "category": "park",
+    "district": "虹口区",
+    "name": "鲁迅公园"
+  },
+  {
+    "category": "park",
+    "district": "虹口区",
+    "name": "和平公园"
+  },
+  {
+    "category": "park",
+    "district": "虹口区",
+    "name": "北外滩滨江绿地"
+  },
+  {
+    "category": "park",
+    "district": "闵行区",
+    "name": "浦江郊野公园（奇迹花园）"
+  },
+  {
+    "category": "park",
+    "district": "闵行区",
+    "name": "莘庄梅园"
+  },
+  {
+    "category": "park",
+    "district": "闵行区",
+    "name": "闵行文化公园"
+  },
+  {
+    "category": "park",
+    "district": "闵行区",
+    "name": "兰香湖"
+  },
+  {
+    "category": "park",
+    "district": "闵行区",
+    "name": "浦江第一湾公园"
+  },
+  {
+    "category": "park",
+    "district": "嘉定区",
+    "name": "嘉定古漪园"
+  },
+  {
+    "category": "park",
+    "district": "嘉定区",
+    "name": "嘉北郊野公园"
+  },
+  {
+    "category": "park",
+    "district": "嘉定区",
+    "name": "紫藤园"
+  },
+  {
+    "category": "park",
+    "district": "嘉定区",
+    "name": "远香湖"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "佘山国家森林公园"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "辰山植物园"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "月湖雕塑公园"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "天马山"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "青青旅游世界"
+  },
+  {
+    "category": "park",
+    "district": "松江区",
+    "name": "广富林郊野公园"
+  },
+  {
+    "category": "park",
+    "district": "普陀区",
+    "name": "半马苏河公园"
+  },
+  {
+    "category": "park",
+    "district": "宝山区",
+    "name": "顾村公园"
+  },
+  {
+    "category": "park",
+    "district": "宝山区",
+    "name": "吴淞炮台湾国家湿地公园"
+  },
+  {
+    "category": "park",
+    "district": "崇明区",
+    "name": "东平国家森林公园"
+  },
+  {
+    "category": "park",
+    "district": "崇明区",
+    "name": "东滩湿地公园"
+  },
+  {
+    "category": "park",
+    "district": "崇明区",
+    "name": "西沙明珠湖"
+  },
+  {
+    "category": "park",
+    "district": "青浦区",
+    "name": "青西郊野公园"
+  },
+  {
+    "category": "park",
+    "district": "奉贤区",
+    "name": "海湾国家森林公园"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "南京路步行街"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "新天地 & 新天地时尚"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "田子坊"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "TX淮海｜年轻力中心"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "百联ZX创趣场"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "BFC外滩金融中心"
+  },
+  {
+    "category": "shopping",
+    "district": "黄浦区",
+    "name": "新世界大丸百货"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "南京西路商圈"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "上海恒隆广场"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "兴业太古汇"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "静安嘉里中心"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "静安大悦城"
+  },
+  {
+    "category": "shopping",
+    "district": "静安区",
+    "name": "张园 & 丰盛里"
+  },
+  {
+    "category": "shopping",
+    "district": "徐汇区",
+    "name": "上海环贸 iapm"
+  },
+  {
+    "category": "shopping",
+    "district": "徐汇区",
+    "name": "港汇恒隆广场"
+  },
+  {
+    "category": "shopping",
+    "district": "浦东新区",
+    "name": "前滩太古里"
+  },
+  {
+    "category": "shopping",
+    "district": "浦东新区",
+    "name": "上海国金中心 IFC"
+  },
+  {
+    "category": "shopping",
+    "district": "虹口区",
+    "name": "四川北路"
+  },
+  {
+    "category": "shopping",
+    "district": "虹口区",
+    "name": "瑞虹天地太阳宫"
+  },
+  {
+    "category": "shopping",
+    "district": "普陀区",
+    "name": "上海环球港"
+  },
+  {
+    "category": "shopping",
+    "district": "普陀区",
+    "name": "鸿寿坊"
+  },
+  {
+    "category": "shopping",
+    "district": "长宁区",
+    "name": "上生·新所"
+  },
+  {
+    "category": "shopping",
+    "district": "杨浦区",
+    "name": "五角场合生汇"
+  },
+  {
+    "category": "shopping",
+    "district": "闵行区",
+    "name": "吴中路商圈"
+  },
+  {
+    "category": "shopping",
+    "district": "闵行区",
+    "name": "上海万象城"
+  },
+  {
+    "category": "shopping",
+    "district": "闵行区",
+    "name": "七宝领展广场"
+  },
+  {
+    "category": "shopping",
+    "district": "嘉定区",
+    "name": "南翔印象城 MEGA"
+  },
+  {
+    "category": "citywalk",
+    "district": "黄浦区",
+    "name": "思南路 & 思南公馆（含南昌路、皋兰路）"
+  },
+  {
+    "category": "citywalk",
+    "district": "黄浦区",
+    "name": "外滩源 — 圆明园路 — 乍浦路桥"
+  },
+  {
+    "category": "citywalk",
+    "district": "黄浦区",
+    "name": "豫园 — 城隍庙 — 方浜中路老城厢"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "武康路 — 安福路"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "五原路"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "乌鲁木齐中路"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "衡山路 — 永嘉路 — 建国西路"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "徐汇滨江 / 西岸美术馆大道"
+  },
+  {
+    "category": "citywalk",
+    "district": "徐汇区",
+    "name": "龙华滨江"
+  },
+  {
+    "category": "citywalk",
+    "district": "静安区",
+    "name": "愚园路"
+  },
+  {
+    "category": "citywalk",
+    "district": "静安区",
+    "name": "马勒别墅"
+  },
+  {
+    "category": "citywalk",
+    "district": "静安区",
+    "name": "巨鹿路 — 富民路 — 长乐路（巨富长）"
+  },
+  {
+    "category": "citywalk",
+    "district": "静安区",
+    "name": "苏河湾滨步道（四行仓库 — 蝴蝶湾 — 昌平路桥）"
+  },
+  {
+    "category": "citywalk",
+    "district": "静安区",
+    "name": "淮海中路"
+  },
+  {
+    "category": "citywalk",
+    "district": "浦东新区",
+    "name": "陆家嘴滨江 / 陆家嘴天桥环廊"
+  },
+  {
+    "category": "citywalk",
+    "district": "浦东新区",
+    "name": "高桥老街"
+  },
+  {
+    "category": "citywalk",
+    "district": "杨浦区",
+    "name": "杨浦滨江"
+  },
+  {
+    "category": "citywalk",
+    "district": "杨浦区",
+    "name": "大学路（五角场）"
+  },
+  {
+    "category": "citywalk",
+    "district": "杨浦区",
+    "name": "上海理工大学"
+  },
+  {
+    "category": "citywalk",
+    "district": "长宁区",
+    "name": "虹桥路"
+  },
+  {
+    "category": "citywalk",
+    "district": "长宁区",
+    "name": "新华路 — 番禺路（上生·新所 & 幸福里）"
+  },
+  {
+    "category": "citywalk",
+    "district": "长宁区",
+    "name": "愚园路长宁段"
+  },
+  {
+    "category": "citywalk",
+    "district": "长宁区",
+    "name": "苏州河长宁段 / 华政段步道"
+  },
+  {
+    "category": "citywalk",
+    "district": "长宁区",
+    "name": "哈密路城市书房"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "北外滩滨江"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "甜爱路"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "外白渡桥"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "乍浦路桥"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "提篮桥风貌区"
+  },
+  {
+    "category": "citywalk",
+    "district": "虹口区",
+    "name": "多伦路文化名人街 / 山阴路"
+  },
+  {
+    "category": "citywalk",
+    "district": "普陀区",
+    "name": "莫干山路 M50 创意园"
+  },
+  {
+    "category": "citywalk",
+    "district": "闵行区",
+    "name": "得丘礼享谷文创园"
+  },
+  {
+    "category": "citywalk",
+    "district": "嘉定区",
+    "name": "州桥老街"
+  },
+  {
+    "category": "citywalk",
+    "district": "嘉定区",
+    "name": "安亭老街"
+  },
+  {
+    "category": "citywalk",
+    "district": "松江区",
+    "name": "泗泾古镇"
+  },
+  {
+    "category": "citywalk",
+    "district": "松江区",
+    "name": "仓城历史文化区"
+  }
+]

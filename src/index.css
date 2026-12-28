@@ -1,0 +1,401 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --color-paper: #FAF7F0;
+    --color-paper-card: #FDFBF7;
+    --color-paper-deep: #F1ECE1;
+    --color-sign-green: #1E4D3B;
+    --color-sign-green-hover: #163A2C;
+    --color-sign-green-soft: #E8F0EC;
+    --color-cinnabar: #B84A39;
+    --color-amber: #C88A3E;
+    --color-plane-gold: #C89B54;
+    --color-ink: #2C3531;
+    --color-muted: #6B756F;
+    --color-border-hairline: rgba(30, 77, 59, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+.font-serif-display {
+  font-family: "Playfair Display", "Noto Serif SC", Georgia, serif;
+}
+
+.font-serif-cn {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+}
+
+/* 极浅米白纸感微噪点背景 */
+.paper-texture {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(rgba(30, 77, 59, 0.032) 1px, transparent 0),
+    radial-gradient(rgba(200, 155, 84, 0.028) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* ===================================================
+ * 上海街头路牌 · 漫游手账风 核心公共组件类
+ * =================================================== */
+
+@layer components {
+  /* 路牌卡片：米白纸感底 + 1.5px 墨绿细线框 + 四角迷你螺丝圆点 */
+  .sign-card {
+    position: relative;
+    background: rgba(250, 247, 240, 0.94);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    border: 1.5px solid #1E4D3B;
+    border-radius: 1rem;
+    box-shadow:
+      0 10px 30px rgba(30, 77, 59, 0.09),
+      0 2px 8px rgba(31, 41, 36, 0.05);
+  }
+
+  .sign-card::before,
+  .sign-card::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(30, 77, 59, 0.32);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .sign-card::before {
+    left: 8px;
+  }
+
+  .sign-card::after {
+    right: 8px;
+  }
+}
+
+/* 路标胶囊：1px 墨绿细线边框，悬停加深，选中墨绿实底白字 */
+.sign-pill {
+  background: rgba(250, 247, 240, 0.92);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid rgba(30, 77, 59, 0.38);
+  color: #1F2924;
+  box-shadow: 0 4px 14px rgba(30, 77, 59, 0.07);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sign-pill:hover {
+  border-color: #1E4D3B;
+  background: #E8F0EC;
+}
+
+/* 车票虚线分隔 */
+.ticket-dashed {
+  border-style: dashed;
+  border-color: rgba(30, 77, 59, 0.32);
+}
+
+/* 兼容既有 glass-panel / glass-pill 类名，全站平滑切换至路牌墨绿手账风 */
+.glass-panel {
+  background: rgba(250, 247, 240, 0.93);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1.5px solid rgba(30, 77, 59, 0.42);
+  box-shadow:
+    0 12px 34px rgba(30, 77, 59, 0.10),
+    0 2px 10px rgba(31, 41, 36, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.glass-pill {
+  background: rgba(250, 247, 240, 0.92);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(30, 77, 59, 0.36);
+  box-shadow:
+    0 6px 20px rgba(30, 77, 59, 0.08),
+    0 1px 3px rgba(31, 41, 36, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* 复古暖纸手账底图滤镜 */
+.map-style-sand .leaflet-tile-pane {
+  filter: sepia(0.18) saturate(0.55) brightness(1.04) contrast(0.92);
+  opacity: 0.94;
+}
+
+.map-style-light .leaflet-tile-pane,
+.map-style-osm .leaflet-tile-pane {
+  filter: sepia(0.06) saturate(0.45) brightness(1.06) contrast(0.92);
+  opacity: 0.88;
+}
+
+.map-style-satellite .leaflet-tile-pane {
+  filter: none;
+  opacity: 1;
+}
+
+.leaflet-container {
+  background: #EFECE5 !important;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.leaflet-control-attribution {
+  background: rgba(250, 247, 240, 0.82) !important;
+  backdrop-filter: blur(6px);
+  color: #5C6B63 !important;
+  font-size: 10px !important;
+  border-top-left-radius: 8px;
+  border-top: 1px solid rgba(30, 77, 59, 0.2);
+  border-left: 1px solid rgba(30, 77, 59, 0.2);
+  padding: 2px 8px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #1E4D3B !important;
+}
+
+/* 0.8s 3D 票根翻牌抽卡动画 */
+.flip-scene {
+  perspective: 1400px;
+}
+
+.flip-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 77, 59, 0.28) transparent;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(30, 77, 59, 0.28);
+  border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 77, 59, 0.4);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sh-poi-marker {
+  background: transparent;
+  border: none;
+}
+
+.sh-poi-pin {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.sh-poi-pin:hover {
+  transform: scale(1.12) translateY(-2px);
+}
+
+/* 轻量磨砂虚线聚合小圆泡（带 + 号，彻底区分路线序号） */
+.sh-cluster-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sh-cluster-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px dashed rgba(30, 77, 59, 0.52);
+  color: #1E4D3B;
+  font-weight: 700;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px rgba(30, 77, 59, 0.12);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sh-cluster-bubble:hover {
+  transform: scale(1.12);
+  background: #E8F0EC;
+  border-style: solid;
+  border-color: #1E4D3B;
+}
+
+/* 普通圆点悬停弹出迷你路牌名 */
+.sh-poi-hover-label {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.sh-poi-pin:hover .sh-poi-hover-label,
+.sh-poi-pin.is-selected .sh-poi-hover-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 用户实时定位脉冲蓝点 */
+@keyframes geoPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.75;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.user-loc-pulse {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.user-loc-pulse::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(30, 77, 59, 0.42);
+  animation: geoPulse 2.1s ease-out infinite;
+}
+
+.user-loc-pulse::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: #1E4D3B;
+  border: 2.5px solid #FAF7F0;
+  box-shadow: 0 2px 8px rgba(30, 77, 59, 0.5);
+}
+
+.cursor-crosshair-map,
+.cursor-crosshair-map .leaflet-grab,
+.cursor-crosshair-map .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+.cursor-draw-map,
+.cursor-draw-map .leaflet-grab,
+.cursor-draw-map .leaflet-interactive {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231E4D3B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19l7-7 3 3-7 7-3-3z'/%3E%3Cpath d='M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z'/%3E%3C/svg%3E") 2 2, crosshair !important;
+}
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(-1.2deg); }
+}
+
+@keyframes floatSlowAlt {
+  0%, 100% { transform: translateY(0px) rotate(3deg); }
+  50% { transform: translateY(6px) rotate(2.2deg); }
+}
+
+@keyframes floatUp {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(1.65) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-7deg); }
+}
+
+@keyframes streetCardIn {
+  0% { opacity: 0; transform: perspective(900px) rotateX(10deg) scale(0.94) translateY(14px); }
+  100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1) translateY(0); }
+}
+
+.view-enter { animation: viewFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.card-pop-enter { animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.backdrop-enter { animation: backdropFadeIn 0.22s ease-out forwards; }
+.float-card-a { animation: floatSlow 6.5s ease-in-out infinite; }
+.float-card-b { animation: floatSlowAlt 7.2s ease-in-out infinite; }
+.toast-enter { animation: floatUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.stamp-slam { animation: stampSlam 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+.street-card-enter { animation: streetCardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
