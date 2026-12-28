@@ -1,4 +1,5 @@
 import { LatLng, PoiItem, RouteStop, TravelMode } from '../types';
+import { MetroLegPlan, planMetroLeg } from '../data/metroStations';
 import { gcj02ToWgs84, haversineKm } from './geo';
 import { estimateTransport, TransportEstimate } from './transport';
 
@@ -53,14 +54,28 @@ export interface EvaluatedSegment extends TransportEstimate {
   crossRiver: boolean;
   suggestTransit: boolean;
   modeLabel: string;
+  metroPlan?: MetroLegPlan;
 }
 
-/** 评估两点间交通段（支持独立指定方式，跨黄浦江自动提示/切换轮渡或地铁过江） */
+/** 评估两点间交通段（步行 15 分钟内默认步行；禁止 0 站地铁收费；跨线带换乘站与换乘线） */
 export function evaluateSegment(a: LatLng, b: LatLng, mode: TravelMode): EvaluatedSegment {
   const km = Number((haversineKm(a, b) * ROAD_FACTOR).toFixed(2));
   const crossRiver = isCrossHuangpuRiver(a, b);
+  const walkMinutes = Math.max(1, Math.round((km * 1000) / 80));
 
-  // 跨黄浦江：禁止普通步行或骑行，自动转为 2 元轮渡或地铁过江
+  // 步行 15 分钟内且非跨江：默认步行，不许硬插地铁段
+  if (!crossRiver && mode === 'metro' && walkMinutes <= 15) {
+    const walkEst = estimateTransport(km, 'walk', false);
+    return {
+      ...walkEst,
+      subTip: '步行 15 分钟内默认步行（无需进站乘地铁）',
+      crossRiver: false,
+      suggestTransit: false,
+      modeLabel: `${walkEst.emoji} ${walkEst.label}`,
+    };
+  }
+
+  // 跨黄浦江：禁止普通步行或骑行，自动转为 2 元轮渡或真实地铁过江
   if (crossRiver && (mode === 'walk' || mode === 'bike')) {
     if (km <= 3.5) {
       return {
@@ -78,14 +93,55 @@ export function evaluateSegment(a: LatLng, b: LatLng, mode: TravelMode): Evaluat
         isEstimated: true,
       };
     }
-    const metroEst = estimateTransport(km, 'metro', true);
+    const plan = planMetroLeg(a, b);
     return {
-      ...metroEst,
+      mode: 'metro',
+      emoji: '🚇',
       label: '地铁过江',
-      subTip: '跨黄浦江推荐地铁 2 号线过江',
+      km,
+      minutes: plan.totalMinutes,
+      cost: plan.cost,
+      costText: `¥${plan.cost}`,
+      subTip: plan.summaryText,
       crossRiver: true,
       suggestTransit: true,
-      modeLabel: '🚇 地铁2号线过江',
+      modeLabel: plan.isTransfer
+        ? `🚇 ${plan.lineLabel}→${plan.transferLine}`
+        : `🚇 ${plan.lineLabel}`,
+      isEstimated: false,
+      metroPlan: plan,
+    };
+  }
+
+  if (mode === 'metro') {
+    const plan = planMetroLeg(a, b);
+    // 禁止同站进出或坐 0 站收费：自动降级为步行 ¥0
+    if (plan.sameStation || plan.stationCount === 0) {
+      const walkEst = estimateTransport(km, 'walk', crossRiver);
+      return {
+        ...walkEst,
+        subTip: '同站范围无需乘地铁，已自动切换步行（¥0）',
+        crossRiver,
+        suggestTransit: false,
+        modeLabel: `${walkEst.emoji} ${walkEst.label}`,
+      };
+    }
+    return {
+      mode: 'metro',
+      emoji: '🚇',
+      label: '地铁',
+      km,
+      minutes: plan.totalMinutes,
+      cost: plan.cost,
+      costText: `¥${plan.cost}`,
+      subTip: plan.summaryText,
+      crossRiver,
+      suggestTransit: false,
+      modeLabel: plan.isTransfer
+        ? `🚇 ${plan.lineLabel}→${plan.transferLine}`
+        : `🚇 ${plan.lineLabel}`,
+      isEstimated: false,
+      metroPlan: plan,
     };
   }
 
@@ -272,6 +328,8 @@ export interface ItineraryTimeline {
   totalMinutes: number;
   totalTransportMinutes: number;
   totalStayMinutes: number;
+  totalLunchMinutes: number;
+  totalBufferMinutes: number;
   totalTicketCost: number;
   totalTransportCost: number;
   totalWalkKm: number;
@@ -304,6 +362,8 @@ export function buildItineraryTimeline(
       totalMinutes: 0,
       totalTransportMinutes: 0,
       totalStayMinutes: 0,
+      totalLunchMinutes: 0,
+      totalBufferMinutes: 0,
       totalTicketCost: 0,
       totalTransportCost: 0,
       totalWalkKm: 0,
@@ -316,6 +376,8 @@ export function buildItineraryTimeline(
 
   let cursor = startMin;
   let lunchInserted = false;
+  let totalLunchMinutes = 0;
+  const totalBufferMinutes = 0;
   let totalWalkKm = 0;
   let totalDistanceKm = 0;
   let totalTransportMinutes = 0;
@@ -352,6 +414,7 @@ export function buildItineraryTimeline(
       insertLunchAfter = true;
       lunchStartText = formatClock(cursor);
       cursor += lunchDuration;
+      totalLunchMinutes += lunchDuration;
       lunchEndText = formatClock(cursor);
     }
 
@@ -396,6 +459,8 @@ export function buildItineraryTimeline(
     totalMinutes,
     totalTransportMinutes,
     totalStayMinutes,
+    totalLunchMinutes,
+    totalBufferMinutes,
     totalTicketCost: Number(totalTicketCost.toFixed(1)),
     totalTransportCost: Number(totalTransportCost.toFixed(1)),
     totalWalkKm: Number(totalWalkKm.toFixed(2)),

@@ -34,7 +34,7 @@ interface DesktopRouteSidebarProps {
   poiImageMap: Map<string, string>;
 }
 
-/** 基于上海真实地铁站坐标匹配（杜绝编造不存在的地铁站名） */
+/** 基于上海真实地铁站坐标匹配（杜绝编造不存在的地铁站名与 0 站收费） */
 function getRealMetroPair(fromStop: RouteStop, toStop: RouteStop) {
   const plan = planMetroLeg(fromStop, toStop);
   return {
@@ -43,6 +43,12 @@ function getRealMetroPair(fromStop: RouteStop, toStop: RouteStop) {
     fromStation: plan.fromStation,
     toStation: plan.toStation,
     count: plan.stationCount,
+    isTransfer: plan.isTransfer,
+    transferStation: plan.transferStation,
+    transferLine: plan.transferLine,
+    transferLineColor: plan.transferLineColor,
+    firstLegStations: plan.firstLegStations,
+    secondLegStations: plan.secondLegStations,
     tip: `步行至站口约 ${plan.walkToStationMin} 分钟 · 全程约 ${plan.totalMinutes} 分钟 · ¥${plan.cost}`,
   };
 }
@@ -206,9 +212,16 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
               const thumbSrc = poiImageMap.get(stop.poiId);
               const isFree = (stop.cost ?? 0) === 0;
               const nextStop = timeline.entries[idx + 1]?.stop;
-              const metroPlan = nextStop ? planMetroLeg(stop, nextStop) : null;
-              const showMetro =
-                Boolean(nextStop && seg && metroPlan && !metroPlan.sameStation && (seg.crossRiver || idx === 2 || seg.km >= 1.8));
+              const metroPlan = seg?.metroPlan ?? (nextStop ? planMetroLeg(stop, nextStop) : null);
+              const showMetro = Boolean(
+                nextStop &&
+                  seg &&
+                  seg.mode === 'metro' &&
+                  seg.label !== '跨江轮渡' &&
+                  metroPlan &&
+                  !metroPlan.sameStation &&
+                  metroPlan.stationCount > 0
+              );
 
               return (
                 <div key={stop.uid} className="relative pb-2.5">
@@ -242,10 +255,20 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
                         </span>
                       </div>
 
+                      {/* 显式午餐/歇脚行，避免时间轴出现未标注空档 */}
+                      {entry.insertLunchAfter && entry.lunchStartText && entry.lunchEndText && (
+                        <div className="pl-7 mt-1.5">
+                          <div className="inline-flex items-center gap-1.5 rounded-md bg-[#FBF4E4] border border-[#C89B54]/35 px-2 py-1 text-[10px] text-[#7D5E24] font-medium tabular-nums">
+                            <span>🍜 午餐/歇脚</span>
+                            <span>{entry.lunchStartText} - {entry.lunchEndText}</span>
+                          </div>
+                        </div>
+                      )}
+
                       {/* 站间交通行 */}
                       {seg && nextStop && (
                         <div className="pl-7 mt-1.5">
-                          {showMetro ? (() => {
+                          {showMetro && metroPlan ? (() => {
                             const m = getRealMetroPair(stop, nextStop);
                             return (
                               <div className="rounded-lg bg-[#F5EFE2] border border-[#C89B54]/30 px-2.5 py-1.5 space-y-0.5">
@@ -257,9 +280,22 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
                                   >
                                     {m.lineLabel}
                                   </span>
-                                  <span className="break-words">
-                                    {m.fromStation} → {m.toStation}（坐 {m.count} 站）
-                                  </span>
+                                  {m.isTransfer && m.transferLine && m.transferStation ? (
+                                    <span className="break-words">
+                                      {m.fromStation}（{m.firstLegStations}站）→ {m.transferStation}换乘
+                                      <span
+                                        style={{ backgroundColor: m.transferLineColor }}
+                                        className="mx-1 px-1 py-[0.5px] rounded text-white text-[9px] font-bold"
+                                      >
+                                        {m.transferLine}
+                                      </span>
+                                      （{m.secondLegStations}站）→ {m.toStation}
+                                    </span>
+                                  ) : (
+                                    <span className="break-words">
+                                      {m.fromStation} → {m.toStation}（坐 {m.count} 站）
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="text-[9.5px] text-[#6B6559] pl-4 leading-snug">
                                   {m.tip}
@@ -271,10 +307,12 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
                               <Footprints className="w-3 h-3 mt-0.5 text-[#1E4D3B] shrink-0" />
                               <div className="min-w-0 leading-tight">
                                 <div className="font-medium text-[#2C3531]">
-                                  步行 {Math.round(seg.km * 1000)}m · 约 {seg.minutes} 分钟
+                                  {seg.label === '跨江轮渡'
+                                    ? `⛴️ 跨江轮渡 · 约 ${seg.minutes} 分钟 · ${seg.costText}`
+                                    : `${seg.label} ${Math.round(seg.km * 1000)}m · 约 ${seg.minutes} 分钟${seg.cost > 0 ? ` · ${seg.costText}` : ''}`}
                                 </div>
                                 <div className="text-[9.5px] text-[#7D8680] truncate">
-                                  沿{nextStop.name.slice(0, 4)}方向 · 梧桐大道
+                                  {seg.subTip || `沿${nextStop.name.slice(0, 6)}方向`}
                                 </div>
                               </div>
                             </div>

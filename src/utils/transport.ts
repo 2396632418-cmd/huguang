@@ -83,7 +83,8 @@ export function estimateTransport(
 
   switch (mode) {
     case 'walk': {
-      const minutes = Math.max(1, Math.ceil((d / 4.5) * 60));
+      // 按约 80 米/分钟计算真实步行耗时，禁止硬编码固定分钟
+      const minutes = Math.max(1, Math.round((d * 1000) / 80));
       const tooFar = d > 2.5 || crossRiver;
       return {
         mode,

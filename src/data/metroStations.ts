@@ -1,5 +1,6 @@
 import { LatLng } from '../types';
 import { haversineKm } from '../utils/geo';
+import { calcShanghaiMetroFare } from '../utils/transport';
 
 export interface MetroStation {
   name: string;
@@ -13,6 +14,7 @@ export const METRO_LINE_COLORS: Record<string, string> = {
   '2号线': '#69B33C',
   '3号线': '#FFD100',
   '4号线': '#5F259F',
+  '6号线': '#D40068',
   '7号线': '#F37021',
   '8号线': '#009EDB',
   '9号线': '#71C5E8',
@@ -21,6 +23,8 @@ export const METRO_LINE_COLORS: Record<string, string> = {
   '12号线': '#007B5F',
   '13号线': '#E895C4',
   '14号线': '#827A04',
+  '16号线': '#26C6DA',
+  '17号线': '#BC796F',
   '18号线': '#D6A461',
 };
 
@@ -75,6 +79,8 @@ export const SHANGHAI_METRO_STATIONS: MetroStation[] = [
   { name: '东方体育中心站', lines: ['6号线', '8号线', '11号线'], lat: 31.1531, lng: 121.4754 },
   // 普陀 / 闵行 / 松江 / 青浦
   { name: '江宁路站', lines: ['13号线'], lat: 31.2442, lng: 121.4401 },
+  { name: '虹桥火车站', lines: ['2号线', '10号线', '17号线'], lat: 31.1942, lng: 121.3204 },
+  { name: '龙阳路站', lines: ['2号线', '7号线', '16号线', '18号线'], lat: 31.2036, lng: 121.5576 },
   { name: '七宝站', lines: ['9号线'], lat: 31.1553, lng: 121.3446 },
   { name: '朱家角站', lines: ['17号线'], lat: 31.1068, lng: 121.0457 },
   { name: '松江大学城站', lines: ['9号线'], lat: 31.0542, lng: 121.2275 },
@@ -90,6 +96,15 @@ export interface MetroLegPlan {
   totalMinutes: number;
   cost: number;
   sameStation: boolean;
+  /** 是否需要换乘（跨线时必为 true，严禁无换乘假装直达） */
+  isTransfer: boolean;
+  transferStation?: string;
+  transferLine?: string;
+  transferLineColor?: string;
+  firstLegStations?: number;
+  secondLegStations?: number;
+  /** 完整可读说明（含线路/上车站/站数/换乘/下车站/步行至站口/全程分钟/票价） */
+  summaryText: string;
 }
 
 /** 找距指定经纬度最近的真实上海地铁站 */
@@ -106,31 +121,151 @@ export function findNearestMetroStation(pt: LatLng): MetroStation {
   return best;
 }
 
-/** 根据起终点坐标真实匹配最近上车站、下车站、共同线路与站数 */
+/** 估算两点间的轨交站数（按郊区站距较长、市区站距约 1.1km 计算，至少 1 站） */
+function estimateStationCount(a: LatLng, b: LatLng): number {
+  const distKm = haversineKm(a, b);
+  // 郊区（如 17号线西段）平均站距约 2.8km；市区平均约 1.15km
+  const avgSpacing = distKm > 15 ? 2.8 : distKm > 8 ? 1.8 : 1.15;
+  return Math.max(1, Math.min(20, Math.round(distKm / avgSpacing)));
+}
+
+/** 寻找跨线最优换乘枢纽站 */
+function findBestTransfer(
+  from: MetroStation,
+  to: MetroStation
+): {
+  transfer: MetroStation;
+  line1: string;
+  line2: string;
+} | null {
+  let best: { transfer: MetroStation; line1: string; line2: string; score: number } | null = null;
+
+  for (const st of SHANGHAI_METRO_STATIONS) {
+    if (st.name === from.name || st.name === to.name) continue;
+    const line1 = from.lines.find((l) => st.lines.includes(l));
+    const line2 = to.lines.find((l) => st.lines.includes(l) && l !== line1);
+    if (!line1 || !line2) continue;
+    const score = haversineKm(from, st) + haversineKm(st, to);
+    if (!best || score < best.score) {
+      best = { transfer: st, line1, line2, score };
+    }
+  }
+
+  return best ? { transfer: best.transfer, line1: best.line1, line2: best.line2 } : null;
+}
+
+/**
+ * 根据起终点坐标真实匹配最近上车站、下车站、共同线路或真实换乘站、站数、步行至站口分钟、全程分钟与票价。
+ * 严格保证：同站进出时 stationCount=0、cost=0、totalMinutes=0（禁止坐 0 站收费）。
+ */
 export function planMetroLeg(fromPt: LatLng, toPt: LatLng): MetroLegPlan {
   const from = findNearestMetroStation(fromPt);
   const to = findNearestMetroStation(toPt);
   const sameStation = from.name === to.name;
-  const km = haversineKm(fromPt, toPt) * 1.28;
-  const commonLine = from.lines.find((l) => to.lines.includes(l));
-  const lineLabel = commonLine || from.lines[0] || '10号线';
-  const lineColor = METRO_LINE_COLORS[lineLabel] || '#1E4D3B';
-  const walkToStationMin = Math.max(3, Math.min(10, Math.round(haversineKm(fromPt, from) * 13 + 2)));
-  const stationCount = sameStation
-    ? 0
-    : Math.max(1, Math.min(14, Math.round(haversineKm(from, to) / 1.1)));
-  const totalMinutes = Math.max(8, walkToStationMin + stationCount * 3 + 4);
-  const cost = km <= 4 ? 3 : km <= 8 ? 4 : km <= 12 ? 5 : km <= 16 ? 6 : 7;
 
+  if (sameStation) {
+    return {
+      lineLabel: '',
+      lineColor: '#1E4D3B',
+      fromStation: from.name,
+      toStation: to.name,
+      stationCount: 0,
+      walkToStationMin: 0,
+      totalMinutes: 0,
+      cost: 0,
+      sameStation: true,
+      isTransfer: false,
+      summaryText: '同站范围，直接步行即可（¥0）',
+    };
+  }
+
+  const km = haversineKm(fromPt, toPt) * 1.28;
+  // 步行至站口按实际距离约 80 米/分钟计算
+  const walkToStationKm = haversineKm(fromPt, from) * 1.28;
+  const walkToStationMin = Math.max(1, Math.round((walkToStationKm * 1000) / 80));
+  const walkFromStationKm = haversineKm(to, toPt) * 1.28;
+  const walkFromStationMin = Math.max(1, Math.round((walkFromStationKm * 1000) / 80));
+
+  const commonLine = from.lines.find((l) => to.lines.includes(l));
+  const cost = calcShanghaiMetroFare(km);
+
+  if (commonLine) {
+    const lineColor = METRO_LINE_COLORS[commonLine] || '#1E4D3B';
+    const stationCount = estimateStationCount(from, to);
+    const rideMin = Math.max(3, Math.round((haversineKm(from, to) * 1.2) / 30 * 60));
+    const totalMinutes = walkToStationMin + 4 + rideMin + walkFromStationMin;
+    const summaryText = `${commonLine}（${from.name}上车，坐 ${stationCount} 站到${to.name}，步行至站口约 ${walkToStationMin} 分钟，全程约 ${totalMinutes} 分钟，¥${cost}）`;
+    return {
+      lineLabel: commonLine,
+      lineColor,
+      fromStation: from.name,
+      toStation: to.name,
+      stationCount,
+      walkToStationMin,
+      totalMinutes,
+      cost,
+      sameStation: false,
+      isTransfer: false,
+      summaryText,
+    };
+  }
+
+  // 跨线必须计算真实换乘站与换乘线路
+  const transferInfo = findBestTransfer(from, to);
+  if (transferInfo) {
+    const { transfer, line1, line2 } = transferInfo;
+    const lineColor = METRO_LINE_COLORS[line1] || '#1E4D3B';
+    const transferLineColor = METRO_LINE_COLORS[line2] || '#1E4D3B';
+    const firstLegStations = estimateStationCount(from, transfer);
+    const secondLegStations = estimateStationCount(transfer, to);
+    const stationCount = firstLegStations + secondLegStations;
+    const rideDistKm = (haversineKm(from, transfer) + haversineKm(transfer, to)) * 1.2;
+    const rideMin = Math.max(6, Math.round((rideDistKm / 30) * 60));
+    const transferWaitMin = 6;
+    const totalMinutes = walkToStationMin + 4 + rideMin + transferWaitMin + walkFromStationMin;
+    const summaryText = `${line1}（${from.name}上车，坐 ${firstLegStations} 站到${transfer.name}换乘 ${line2}，再坐 ${secondLegStations} 站到${to.name}，步行至站口约 ${walkToStationMin} 分钟，全程约 ${totalMinutes} 分钟，¥${cost}）`;
+    return {
+      lineLabel: line1,
+      lineColor,
+      fromStation: from.name,
+      toStation: to.name,
+      stationCount,
+      walkToStationMin,
+      totalMinutes,
+      cost,
+      sameStation: false,
+      isTransfer: true,
+      transferStation: transfer.name,
+      transferLine: line2,
+      transferLineColor,
+      firstLegStations,
+      secondLegStations,
+      summaryText,
+    };
+  }
+
+  // 兜底（正常网络不应走到此处，仍标注需站内换乘）
+  const fallbackLine = from.lines[0] || '2号线';
+  const fallbackLine2 = to.lines[0] || '10号线';
+  const stationCount = estimateStationCount(from, to);
+  const rideMin = Math.max(6, Math.round((haversineKm(from, to) * 1.25 / 30) * 60));
+  const totalMinutes = walkToStationMin + 4 + rideMin + 6 + walkFromStationMin;
   return {
-    lineLabel,
-    lineColor,
+    lineLabel: fallbackLine,
+    lineColor: METRO_LINE_COLORS[fallbackLine] || '#1E4D3B',
     fromStation: from.name,
     toStation: to.name,
     stationCount,
     walkToStationMin,
     totalMinutes,
     cost,
-    sameStation,
+    sameStation: false,
+    isTransfer: true,
+    transferStation: '市区换乘枢纽',
+    transferLine: fallbackLine2,
+    transferLineColor: METRO_LINE_COLORS[fallbackLine2] || '#1E4D3B',
+    firstLegStations: Math.max(1, Math.floor(stationCount / 2)),
+    secondLegStations: Math.max(1, Math.ceil(stationCount / 2)),
+    summaryText: `${fallbackLine}（${from.name}上车，换乘 ${fallbackLine2} 至${to.name}，共约 ${stationCount} 站，步行至站口约 ${walkToStationMin} 分钟，全程约 ${totalMinutes} 分钟，¥${cost}）`,
   };
 }

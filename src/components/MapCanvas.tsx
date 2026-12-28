@@ -13,7 +13,7 @@ import {
   TravelMode,
 } from '../types';
 import { gcj02ToWgs84, haversineKm, wgs84ToGcj02 } from '../utils/geo';
-import { isCrossHuangpuRiver } from '../utils/itinerary';
+import { evaluateSegment, isCrossHuangpuRiver } from '../utils/itinerary';
 import { loadPassport } from '../utils/passport';
 
 interface MapCanvasProps {
@@ -929,22 +929,59 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
         </div>
       </div>
 
-      {/* 桌面端左下角：半透明白底复古图例小卡 + 手绘梧桐叶水印 */}
+      {/* 桌面端左下角：半透明白底复古图例小卡（动态匹配当前路线实际地铁线路） + 手绘梧桐叶水印 */}
       <div className="hidden lg:flex fixed bottom-5 left-[412px] z-20 items-end gap-4 pointer-events-none">
-        <div className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/92 backdrop-blur-md border border-[#1E4D3B]/15 shadow-[0_4px_16px_rgba(30,77,59,0.08)] text-[11px] text-[#2C3531]">
-          <div className="flex items-center gap-2">
-            <span className="w-5 border-t-[2.5px] border-dashed border-[#1E4D3B]" />
-            <span>步行路线</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-5 border-t-[2.5px] border-[#9B72CF]" />
-            <span>地铁 10号线</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#1E4D3B] ml-1.5 mr-1" />
-            <span>推荐站点</span>
-          </div>
-        </div>
+        {(() => {
+          const usedLines = new Map<string, string>();
+          let hasWalkOrOther = false;
+          let hasFerry = false;
+          for (let i = 0; i < stops.length - 1; i++) {
+            const segMode = stops[i].nextMode ?? travelMode;
+            const seg = evaluateSegment(stops[i], stops[i + 1], segMode);
+            if (seg.label === '跨江轮渡') {
+              hasFerry = true;
+            } else if (seg.mode === 'metro' && seg.metroPlan && !seg.metroPlan.sameStation) {
+              if (seg.metroPlan.lineLabel) {
+                usedLines.set(seg.metroPlan.lineLabel, seg.metroPlan.lineColor);
+              }
+              if (seg.metroPlan.isTransfer && seg.metroPlan.transferLine) {
+                usedLines.set(
+                  seg.metroPlan.transferLine,
+                  seg.metroPlan.transferLineColor || '#1E4D3B'
+                );
+              }
+            } else {
+              hasWalkOrOther = true;
+            }
+          }
+          const lineEntries = Array.from(usedLines.entries());
+          return (
+            <div className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/92 backdrop-blur-md border border-[#1E4D3B]/15 shadow-[0_4px_16px_rgba(30,77,59,0.08)] text-[11px] text-[#2C3531]">
+              {(hasWalkOrOther || stops.length <= 1) && (
+                <div className="flex items-center gap-2">
+                  <span className="w-5 border-t-[2.5px] border-dashed border-[#1E4D3B]" />
+                  <span>步行/慢行路线</span>
+                </div>
+              )}
+              {hasFerry && (
+                <div className="flex items-center gap-2">
+                  <span className="w-5 border-t-[2.5px] border-dotted border-[#4A80B5]" />
+                  <span>跨江轮渡</span>
+                </div>
+              )}
+              {lineEntries.map(([lineName, color]) => (
+                <div key={lineName} className="flex items-center gap-2">
+                  <span className="w-5 border-t-[2.5px]" style={{ borderColor: color }} />
+                  <span>地铁 {lineName}</span>
+                </div>
+              ))}
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#1E4D3B] ml-1.5 mr-1" />
+                <span>推荐站点</span>
+              </div>
+            </div>
+          );
+        })()}
 
         <div className="flex items-center gap-1.5 text-[#1E4D3B]/48 font-serif-cn italic text-[13px] tracking-wider pb-1 select-none">
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
