@@ -10,7 +10,6 @@ import {
   Share2,
   TrendingUp,
 } from 'lucide-react';
-import { planMetroLeg } from '../data/metroStations';
 import { PoiItem, RouteStop, TravelMode } from '../types';
 import { formatDuration } from '../utils/geo';
 import { ItineraryTimeline } from '../utils/itinerary';
@@ -34,36 +33,6 @@ interface RouteTicketViewProps {
   onCopyWechatCopy: () => void;
   onCopyXiaohongshuCopy: () => void;
   onToast: (msg: string) => void;
-}
-
-interface MetroHintInfo {
-  lineNum: string;
-  lineColor: string;
-  lineTag: string;
-  fromStation: string;
-  toStation: string;
-  stationCount: number;
-  walkToStationMin: number;
-  transfer?: { lineNum: string; station: string };
-}
-
-/** 基于上海真实地铁站坐标匹配上/下车站、共同线路、站数与票价 */
-function inferMetroHint(
-  fromStop: RouteStop,
-  toStop: RouteStop,
-  _distanceKm: number,
-  _crossRiver: boolean
-): MetroHintInfo {
-  const plan = planMetroLeg(fromStop, toStop);
-  return {
-    lineNum: plan.lineLabel.replace('号线', ''),
-    lineColor: plan.lineColor,
-    lineTag: '市域线',
-    fromStation: plan.fromStation,
-    toStation: plan.toStation,
-    stationCount: plan.stationCount,
-    walkToStationMin: plan.walkToStationMin,
-  };
 }
 
 /** 根据行政区生成英文邮戳文字 */
@@ -277,10 +246,16 @@ export const RouteTicketView: React.FC<RouteTicketViewProps> = ({
               const nextStopEntry = stopEntries[idx + 1];
               const nextSeg = entry.segmentAfter;
 
-              // 用于决定本段是展示地铁卡还是步行条（保证紧贴当前站点之后）
-              const showMetro =
+              // 严格共用 timeline.entries[].segmentAfter 同一份段数据（禁止票根页二次计算）
+              const metroPlan = nextSeg?.metroPlan;
+              const showMetro = Boolean(
                 nextSeg &&
-                (nextSeg.mode === 'metro' || nextSeg.crossRiver || nextSeg.km >= 1.3);
+                  nextSeg.mode === 'metro' &&
+                  nextSeg.label !== '跨江轮渡' &&
+                  metroPlan &&
+                  !metroPlan.sameStation &&
+                  metroPlan.stationCount > 0
+              );
 
               return (
                 <div key={stop.uid} className="mb-3.5 relative">
@@ -373,38 +348,56 @@ export const RouteTicketView: React.FC<RouteTicketViewProps> = ({
                     </div>
                   </article>
 
-                  {/* 站间交通：地铁乘车指引卡 或 步行衔接条 */}
+                  {/* 显式午餐/歇脚块，消除时间轴未标注空档 */}
+                  {entry.insertLunchAfter && entry.lunchStartText && entry.lunchEndText && (
+                    <div className="mt-3 relative">
+                      <span className="absolute -left-[28px] top-2.5 w-4.5 h-4.5 rounded-full bg-[#FBF4E4] border border-[#C89B54]/60 text-[10px] flex items-center justify-center z-10">
+                        🍜
+                      </span>
+                      <div className="px-3 py-2 rounded-[10px] bg-[#FBF4E4] border border-[#C89B54]/35 flex items-center justify-between gap-2 text-[12px] text-[#7D5E24] font-medium">
+                        <span>午餐 / 歇脚（60 分钟）</span>
+                        <span className="tabular-nums text-[11px]">{entry.lunchStartText} - {entry.lunchEndText}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 站间交通：统一消费 nextSeg（与地图页 100% 同步） */}
                   {nextStopEntry && nextStopEntry.stop && nextSeg && (
                     <div className="mt-3 relative">
-                      {showMetro ? (() => {
-                        const hint = inferMetroHint(stop, nextStopEntry.stop!, nextSeg.km, nextSeg.crossRiver);
+                      {showMetro && metroPlan ? (() => {
+                        const lineNum = metroPlan.lineLabel.replace('号线', '');
                         return (
                           <>
                             <span className="absolute -left-[29px] top-4 w-5 h-5 rounded-full bg-[#1E4D3B] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#FAF6EE] z-10">
                               M
                             </span>
                             <div className="bg-[#F7F6F2] rounded-[12px] border border-[#1E4D3B]/12 px-3 py-2.5 space-y-2">
-                              {/* 第 1 行：线路进度条 */}
+                              {/* 第 1 行：线路 */}
                               <div className="flex items-center gap-2">
                                 <span
-                                  style={{ backgroundColor: hint.lineColor }}
+                                  style={{ backgroundColor: metroPlan.lineColor }}
                                   className="w-5 h-5 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0"
                                 >
-                                  {hint.lineNum}
+                                  {lineNum}
                                 </span>
                                 <span className="text-[12.5px] font-bold text-[#1E2E28]">
-                                  地铁 {hint.lineNum} 号线
+                                  地铁 {metroPlan.lineLabel}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-white border border-[#1E4D3B]/15 text-[9.5px] text-[#5E6B64]">
-                                  {hint.lineTag}
-                                </span>
+                                {metroPlan.isTransfer && metroPlan.transferLine && (
+                                  <span
+                                    style={{ backgroundColor: metroPlan.transferLineColor || '#1E4D3B' }}
+                                    className="px-1.5 py-0.5 rounded text-white text-[9.5px] font-bold"
+                                  >
+                                    换乘 {metroPlan.transferLine}
+                                  </span>
+                                )}
                               </div>
 
                               {/* 第 2 行：起止站与坐几站 */}
                               <div className="flex items-center justify-between gap-1.5">
                                 <div className="min-w-0">
                                   <div className="text-[12px] font-bold text-[#1E2E28] truncate">
-                                    ● {hint.fromStation}
+                                    ● {metroPlan.fromStation}
                                   </div>
                                   <span className="inline-block mt-0.5 px-1.5 py-[1px] rounded bg-[#EBF0E8] text-[#1E4D3B] text-[9px] font-semibold">
                                     上车
@@ -414,14 +407,16 @@ export const RouteTicketView: React.FC<RouteTicketViewProps> = ({
                                 <div className="flex-1 flex items-center gap-1 min-w-[78px]">
                                   <span className="flex-1 border-t border-dashed border-[#B84A39]/55" />
                                   <span className="px-2 py-0.5 rounded-full bg-[#B84A39]/12 text-[#B84A39] text-[10px] font-bold whitespace-nowrap">
-                                    坐 {hint.stationCount} 站 →
+                                    {metroPlan.isTransfer
+                                      ? `${metroPlan.firstLegStations}+${metroPlan.secondLegStations} 站 →`
+                                      : `坐 ${metroPlan.stationCount} 站 →`}
                                   </span>
                                   <span className="flex-1 border-t border-dashed border-[#B84A39]/55" />
                                 </div>
 
                                 <div className="min-w-0 text-right">
                                   <div className="text-[12px] font-bold text-[#1E2E28] truncate">
-                                    ○ {hint.toStation}
+                                    ○ {metroPlan.toStation}
                                   </div>
                                   <span className="inline-block mt-0.5 px-1.5 py-[1px] rounded bg-[#EBF0E8] text-[#1E4D3B] text-[9px] font-semibold">
                                     下车
@@ -429,19 +424,19 @@ export const RouteTicketView: React.FC<RouteTicketViewProps> = ({
                                 </div>
                               </div>
 
-                              {/* 第 3 行：步行与票价详情 */}
+                              {/* 第 3 行：步行至站口、全程分钟、票价（严格与时间线一致，无 ¥3 下限） */}
                               <div className="text-[11px] text-[#5E6B64]">
-                                步行至站口约 {hint.walkToStationMin} 分钟 · 全程约 {Math.max(hint.walkToStationMin + hint.stationCount * 3, nextSeg.minutes)} 分钟 · ¥{Math.max(3, Math.round(nextSeg.cost || 3))}
+                                步行至站口约 {metroPlan.walkToStationMin} 分钟 · 全程约 {nextSeg.minutes} 分钟 · ¥{nextSeg.cost}
                               </div>
 
-                              {/* 第 4 行（可选换乘） */}
-                              {hint.transfer && (
+                              {/* 第 4 行（跨线换乘必显） */}
+                              {metroPlan.isTransfer && metroPlan.transferStation && metroPlan.transferLine && (
                                 <div className="pt-1.5 border-t border-dashed border-[#1E4D3B]/15 flex items-center justify-between text-[11px]">
                                   <span className="px-2 py-0.5 rounded-full bg-[#F5EBCE] text-[#8E6421] font-semibold">
-                                    换乘 {hint.transfer.lineNum} 号线 →
+                                    换乘 {metroPlan.transferLine} →
                                   </span>
                                   <span className="text-[#5E6B64]">
-                                    {hint.transfer.station} · 同站换乘 &gt;
+                                    {metroPlan.transferStation} · 站内换乘
                                   </span>
                                 </div>
                               )}
@@ -453,10 +448,16 @@ export const RouteTicketView: React.FC<RouteTicketViewProps> = ({
                           <span className="absolute -left-[28px] top-2.5 w-4.5 h-4.5 rounded-full bg-white border border-[#1E4D3B]/35 text-[#1E4D3B] flex items-center justify-center z-10">
                             <Footprints className="w-2.5 h-2.5" />
                           </span>
-                          <div className="h-[44px] px-3 rounded-[10px] bg-white/85 border border-[#1E4D3B]/12 flex items-center justify-between gap-2 text-[12px]">
+                          <div className="min-h-[44px] py-2 px-3 rounded-[10px] bg-white/85 border border-[#1E4D3B]/12 flex items-center justify-between gap-2 text-[12px]">
                             <span className="inline-flex items-center gap-1.5 font-medium text-[#1E2E28]">
-                              <Footprints className="w-3.5 h-3.5 text-[#1E4D3B]" />
-                              步行约 {Math.round(nextSeg.km * 1000)} 米 · {nextSeg.minutes} 分钟
+                              {nextSeg.label === '跨江轮渡' ? (
+                                <>⛴️ 跨江轮渡 · {nextSeg.minutes} 分钟 · {nextSeg.costText}</>
+                              ) : (
+                                <>
+                                  <Footprints className="w-3.5 h-3.5 text-[#1E4D3B]" />
+                                  {nextSeg.label}约 {Math.round(nextSeg.km * 1000)} 米 · {nextSeg.minutes} 分钟{nextSeg.cost > 0 ? ` · ${nextSeg.costText}` : ''}
+                                </>
+                              )}
                             </span>
                             <span className="text-[11px] text-[#5E6B64] truncate">
                               {nextStopEntry.stop!.name}方向 →

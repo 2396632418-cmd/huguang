@@ -60,7 +60,6 @@ import {
   getRouteCoverImage,
   toPresetRoute,
 } from '../utils/routeMatcher';
-import { planMetroLeg } from '../data/metroStations';
 import { PoiImage } from './PoiImage';
 import { DesktopRouteSidebar } from './DesktopRouteSidebar';
 
@@ -1523,9 +1522,15 @@ export const RoutePanel: React.FC<RoutePanelProps> = ({
                   const isFree = (stop.cost ?? 0) === 0;
                   const thumbSrc = ALL_POI_IMAGE_MAP.get(stop.poiId);
                   const nextStop = timeline.entries[idx + 1]?.stop;
-                  const m = nextStop ? planMetroLeg(stop, nextStop) : null;
+                  const m = seg?.metroPlan;
                   const isMetro = Boolean(
-                    nextStop && seg && m && !m.sameStation && (seg.mode === 'metro' || seg.crossRiver)
+                    nextStop &&
+                      seg &&
+                      seg.mode === 'metro' &&
+                      seg.label !== '跨江轮渡' &&
+                      m &&
+                      !m.sameStation &&
+                      m.stationCount > 0
                   );
 
                   return (

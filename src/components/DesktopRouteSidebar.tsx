@@ -8,7 +8,6 @@ import {
   RotateCcw,
   TrainFront,
 } from 'lucide-react';
-import { planMetroLeg } from '../data/metroStations';
 import { evaluateRouteSavvyMetrics } from '../utils/pitfalls';
 import { RouteStop, RouteSummary, TravelMode } from '../types';
 import { formatDuration } from '../utils/geo';
@@ -32,25 +31,6 @@ interface DesktopRouteSidebarProps {
   onCopyCopywriting: () => void;
   travelMode: TravelMode;
   poiImageMap: Map<string, string>;
-}
-
-/** 基于上海真实地铁站坐标匹配（杜绝编造不存在的地铁站名与 0 站收费） */
-function getRealMetroPair(fromStop: RouteStop, toStop: RouteStop) {
-  const plan = planMetroLeg(fromStop, toStop);
-  return {
-    lineLabel: plan.lineLabel,
-    lineColor: plan.lineColor,
-    fromStation: plan.fromStation,
-    toStation: plan.toStation,
-    count: plan.stationCount,
-    isTransfer: plan.isTransfer,
-    transferStation: plan.transferStation,
-    transferLine: plan.transferLine,
-    transferLineColor: plan.transferLineColor,
-    firstLegStations: plan.firstLegStations,
-    secondLegStations: plan.secondLegStations,
-    tip: `步行至站口约 ${plan.walkToStationMin} 分钟 · 全程约 ${plan.totalMinutes} 分钟 · ¥${plan.cost}`,
-  };
 }
 
 /** 轻量场景小标签（如 历史建筑 / 网红街区 / 文艺小店 / 生活气息） */
@@ -212,7 +192,8 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
               const thumbSrc = poiImageMap.get(stop.poiId);
               const isFree = (stop.cost ?? 0) === 0;
               const nextStop = timeline.entries[idx + 1]?.stop;
-              const metroPlan = seg?.metroPlan ?? (nextStop ? planMetroLeg(stop, nextStop) : null);
+              // 严格共用 timeline.entries[].segmentAfter 同一份段数据（与票根详情页 100% 同步）
+              const metroPlan = seg?.metroPlan;
               const showMetro = Boolean(
                 nextStop &&
                   seg &&
@@ -268,41 +249,38 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
                       {/* 站间交通行 */}
                       {seg && nextStop && (
                         <div className="pl-7 mt-1.5">
-                          {showMetro && metroPlan ? (() => {
-                            const m = getRealMetroPair(stop, nextStop);
-                            return (
+                          {showMetro && metroPlan ? (
                               <div className="rounded-lg bg-[#F5EFE2] border border-[#C89B54]/30 px-2.5 py-1.5 space-y-0.5">
                                 <div className="flex items-start flex-wrap gap-1 text-[10.5px] text-[#1E2E28] font-medium leading-snug">
                                   <TrainFront className="w-3 h-3 text-[#1E4D3B] shrink-0 mt-0.5" />
                                   <span
-                                    style={{ backgroundColor: m.lineColor }}
+                                    style={{ backgroundColor: metroPlan.lineColor }}
                                     className="px-1.5 py-[0.5px] rounded text-white text-[9px] font-bold shrink-0"
                                   >
-                                    {m.lineLabel}
+                                    {metroPlan.lineLabel}
                                   </span>
-                                  {m.isTransfer && m.transferLine && m.transferStation ? (
+                                  {metroPlan.isTransfer && metroPlan.transferLine && metroPlan.transferStation ? (
                                     <span className="break-words">
-                                      {m.fromStation}（{m.firstLegStations}站）→ {m.transferStation}换乘
+                                      {metroPlan.fromStation}（{metroPlan.firstLegStations}站）→ {metroPlan.transferStation}换乘
                                       <span
-                                        style={{ backgroundColor: m.transferLineColor }}
+                                        style={{ backgroundColor: metroPlan.transferLineColor }}
                                         className="mx-1 px-1 py-[0.5px] rounded text-white text-[9px] font-bold"
                                       >
-                                        {m.transferLine}
+                                        {metroPlan.transferLine}
                                       </span>
-                                      （{m.secondLegStations}站）→ {m.toStation}
+                                      （{metroPlan.secondLegStations}站）→ {metroPlan.toStation}
                                     </span>
                                   ) : (
                                     <span className="break-words">
-                                      {m.fromStation} → {m.toStation}（坐 {m.count} 站）
+                                      {metroPlan.fromStation} → {metroPlan.toStation}（坐 {metroPlan.stationCount} 站）
                                     </span>
                                   )}
                                 </div>
                                 <div className="text-[9.5px] text-[#6B6559] pl-4 leading-snug">
-                                  {m.tip}
+                                  步行至站口约 {metroPlan.walkToStationMin} 分钟 · 全程约 {seg.minutes} 分钟 · ¥{seg.cost}
                                 </div>
                               </div>
-                            );
-                          })() : (
+                          ) : (
                             <div className="flex items-start gap-1 text-[10.5px] text-[#5E6B64]">
                               <Footprints className="w-3 h-3 mt-0.5 text-[#1E4D3B] shrink-0" />
                               <div className="min-w-0 leading-tight">
