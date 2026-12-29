@@ -334,9 +334,14 @@ export function App() {
       return;
     }
     const next = optimizeStopsOrder(stops);
+    const changed = next.some((s, idx) => s.uid !== stops[idx]?.uid);
+    if (!changed) {
+      showToast('当前站点顺序已是最优顺路排列');
+      return;
+    }
     setStops(next);
     setFitBoundsToken((n) => n + 1);
-    showToast('已按顺路与避免跨江折返完成智能重排 ⚡');
+    showToast(`已顺路重排 ${next.length} 个站点，避免折返绕路 ⚡`);
   };
 
   // 多选分类（OR 并集）+ 本地情绪/场景筛选 + 自定义点位保留 + 可选距离排序
@@ -489,9 +494,15 @@ export function App() {
           checked: false,
         }
       : createStopFromPoi(poi);
-    setStops((prev) => (role === 'start' ? [stop, ...prev] : [...prev, stop]));
+    if (role === 'start') {
+      setStops((prev) => [stop, ...prev]);
+      showToast(`已将「${poi.name}」设为起点`);
+    } else {
+      const { nextStops, insertedIndex } = insertStopOptimally(stops, stop);
+      setStops(nextStops);
+      showToast(`已顺路插入「${poi.name}」至第 ${insertedIndex + 1} 站`);
+    }
     setFocusTarget({ lat: poi.lat, lng: poi.lng, zoom: 15, token: Date.now() });
-    showToast(role === 'start' ? `已将「${poi.name}」设为起点` : `已加入「${poi.name}」`);
   };
 
   const handleQuickAddGeocode = (result: GeocodeResult, role: 'append' | 'start') => {
@@ -531,13 +542,15 @@ export function App() {
       checked: false,
     };
     setCustomPois((prev) => [newPoi, ...prev]);
-    setStops((prev) => (role === 'start' ? [newStop, ...prev] : [...prev, newStop]));
+    if (role === 'start') {
+      setStops((prev) => [newStop, ...prev]);
+      showToast(`已将「${result.name}」设为起点并保存`);
+    } else {
+      const { nextStops, insertedIndex } = insertStopOptimally(stops, newStop);
+      setStops(nextStops);
+      showToast(`已顺路插入「${result.name}」至第 ${insertedIndex + 1} 站并保存`);
+    }
     setFocusTarget({ lat: result.lat, lng: result.lng, zoom: 15, token: Date.now() });
-    showToast(
-      role === 'start'
-        ? `已将「${result.name}」设为起点并保存`
-        : `已将「${result.name}」加入路线并保存`
-    );
   };
 
   const handleRemovePoiFromRouteList = (poi: PoiItem) => {
@@ -636,19 +649,19 @@ export function App() {
       checked: false,
     };
     setCustomPois((prev) => [newPoi, ...prev]);
-    setStops((prev) => {
-      if (payload.role === 'start') return [newStop, ...prev];
-      return [...prev, newStop];
-    });
+    if (payload.role === 'start') {
+      setStops((prev) => [newStop, ...prev]);
+      showToast(`已将「${payload.name}」设为起点`);
+    } else if (payload.role === 'end') {
+      setStops((prev) => [...prev, newStop]);
+      showToast(`已将「${payload.name}」设为终点`);
+    } else {
+      const { nextStops, insertedIndex } = insertStopOptimally(stops, newStop);
+      setStops(nextStops);
+      showToast(`已顺路插入「${payload.name}」至第 ${insertedIndex + 1} 站`);
+    }
     setPendingPinLatLng(null);
     setFocusTarget({ lat: payload.latLng.lat, lng: payload.latLng.lng, zoom: 15, token: Date.now() });
-    showToast(
-      payload.role === 'start'
-        ? `已将「${payload.name}」设为起点`
-        : payload.role === 'end'
-        ? `已将「${payload.name}」设为终点`
-        : `已添加自定义点「${payload.name}」`
-    );
   };
 
   const handleDeleteCustomPoi = (poiId: string) => {
@@ -796,8 +809,11 @@ export function App() {
 
     setRouteTitle(preset.title);
     setTravelMode(preset.travelMode);
-    setStartTime(preset.defaultStartTime ?? (preset.isNightRoute ? '16:30' : '09:30'));
-    setIncludeLunch(!preset.isNightRoute && nextStops.length >= 4);
+    // 夜景线保持默认 16:30（无午餐）；非夜景线保留用户当前出发时间与午餐开关，不强行重置
+    if (preset.isNightRoute) {
+      setStartTime(preset.defaultStartTime ?? '16:30');
+      setIncludeLunch(false);
+    }
     setStops(nextStops);
     setManualTotalCost(null);
     setSelectedPoi(null);

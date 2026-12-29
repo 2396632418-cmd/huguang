@@ -235,29 +235,42 @@ export function optimizeStopsOrder(stops: RouteStop[]): RouteStop[] {
     ordered.push(remaining.splice(bestIdx, 1)[0]);
   }
 
-  // 2-opt 局部微调消除交叉折返
+  // 2-opt 局部微调（覆盖到末尾站点，确保 3 站及以上也能真正重排到总路程最短顺序）
   const edgeCost = (a: RouteStop, b: RouteStop) =>
     haversineKm(a, b) + (isCrossHuangpuRiver(a, b) ? 2.2 : 0);
+  const pathCost = (list: RouteStop[]) => {
+    let sum = 0;
+    for (let k = 0; k < list.length - 1; k++) {
+      sum += edgeCost(list[k], list[k + 1]);
+    }
+    return sum;
+  };
 
+  let bestOrder = [...ordered];
+  let bestScore = pathCost(bestOrder);
   let improved = true;
   let guard = 0;
   while (improved && guard < 40) {
     improved = false;
     guard++;
-    for (let i = 1; i < ordered.length - 2; i++) {
-      for (let j = i + 1; j < ordered.length - 1; j++) {
-        const before = edgeCost(ordered[i - 1], ordered[i]) + edgeCost(ordered[j], ordered[j + 1]);
-        const after = edgeCost(ordered[i - 1], ordered[j]) + edgeCost(ordered[i], ordered[j + 1]);
-        if (after + 0.05 < before) {
-          const slice = ordered.slice(i, j + 1).reverse();
-          ordered.splice(i, slice.length, ...slice);
+    for (let i = 1; i < bestOrder.length - 1; i++) {
+      for (let j = i + 1; j < bestOrder.length; j++) {
+        const candidate = [
+          ...bestOrder.slice(0, i),
+          ...bestOrder.slice(i, j + 1).reverse(),
+          ...bestOrder.slice(j + 1),
+        ];
+        const score = pathCost(candidate);
+        if (score + 0.01 < bestScore) {
+          bestOrder = candidate;
+          bestScore = score;
           improved = true;
         }
       }
     }
   }
 
-  return ordered;
+  return bestOrder;
 }
 
 /** "09:30" -> 570 */

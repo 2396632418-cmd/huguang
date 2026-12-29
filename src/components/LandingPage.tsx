@@ -34,7 +34,6 @@ import {
 import { isMondayClosedRoute, isMondayToday } from '../utils/alerts';
 import {
   computeRouteSummary,
-  formatBudgetRange,
   formatDurationRange,
   getRouteCoverImage,
   toPresetRoute,
@@ -217,15 +216,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const ticketRoute = rolledEntry?.route ?? RECOMMENDED_ROUTES[0];
   const ticketCover = useMemo(() => getRouteCoverImage(ticketRoute, ALL_POIS), [ticketRoute]);
   const ticketPreset = useMemo(() => toPresetRoute(ticketRoute, ALL_POIS), [ticketRoute]);
+  const ticketSummary = useMemo(
+    () => computeRouteSummary(ticketRoute, ALL_POIS),
+    [ticketRoute]
+  );
   const ticketDurationText = useMemo(() => {
-    const mins = rolledEntry?.totalMinutes ?? computeRouteSummary(ticketRoute, ALL_POIS).totalMinutes;
+    const mins = rolledEntry?.totalMinutes ?? ticketSummary.totalMinutes;
     const h = Math.floor(mins / 60);
     const m = mins % 60;
     return h > 0 ? (m > 0 ? `${h}小时${m}分` : `${h}小时`) : `${m}分钟`;
-  }, [rolledEntry, ticketRoute]);
+  }, [rolledEntry, ticketSummary]);
   const ticketDistanceKm = useMemo(() => {
-    return rolledEntry?.totalDistanceKm ?? computeRouteSummary(ticketRoute, ALL_POIS).totalDistanceKm;
-  }, [rolledEntry, ticketRoute]);
+    return rolledEntry?.totalDistanceKm ?? ticketSummary.totalDistanceKm;
+  }, [rolledEntry, ticketSummary]);
+  const ticketTotalCost = useMemo(
+    () => Math.round(ticketSummary.totalCost),
+    [ticketSummary]
+  );
   const ticketStops = useMemo(() => ticketRoute.stops.slice(0, 4), [ticketRoute]);
   const ticketShortArea = useMemo(() => ticketRoute.area.split(/[—\-/]/)[0].replace('区', '') || '上海', [ticketRoute]);
   const ticketRarity = useMemo(() => getRouteRarity(ticketRoute), [ticketRoute]);
@@ -605,9 +612,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <div className="px-1">
                       <div className="inline-flex items-center gap-1 text-[13px] font-bold text-[#2C3531]">
                         <DollarSign className="w-3.5 h-3.5 text-[#C88A3E]" />
-                        ¥{ticketRoute.budgetCny[0]}-{ticketRoute.budgetCny[1]}
+                        {ticketTotalCost > 0 ? `¥${ticketTotalCost}` : '¥0'}
                       </div>
-                      <div className="text-[10.5px] text-[#6B756F] mt-0.5">人均预算</div>
+                      <div className="text-[10.5px] text-[#6B756F] mt-0.5">实际预估</div>
                     </div>
                     <div className="px-1">
                       <div className="inline-flex items-center gap-1 text-[13px] font-bold text-[#2C3531]">
@@ -956,7 +963,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </p>
                     <div className="mt-1.5 flex justify-between text-[10.5px] text-[#1E4D3B] font-medium tabular-nums">
                       <span>{formatDurationRange(route.durationHours)} · {route.area}</span>
-                      <span className="text-[#B84A39]">{formatBudgetRange(route.budgetCny)}</span>
+                      <span className="text-[#B84A39]">
+                        {(() => {
+                          const c = Math.round(computeRouteSummary(route, ALL_POIS).totalCost);
+                          return c > 0 ? `约 ¥${c}` : '免费';
+                        })()}
+                      </span>
                     </div>
                   </div>
                 </article>

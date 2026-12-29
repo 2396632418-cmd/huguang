@@ -153,7 +153,14 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
             />
           </label>
           <div className="text-[10px] text-[#7D8680] mt-0.5 pl-5">
-            上午 {startTime} 出发 · 梧桐光影正好
+            {(() => {
+              const h = Number(startTime.split(':')[0] || 9);
+              if (h < 11) return `${startTime} 出发 · 晨光清静好逛`;
+              if (h < 14) return `${startTime} 出发 · 午间轻松漫步`;
+              if (h < 17) return `${startTime} 出发 · 午后光影正好`;
+              if (h < 19) return `${startTime} 出发 · 蓝调时刻正好`;
+              return `${startTime} 出发 · 夜间灯光氛围佳`;
+            })()}
           </div>
         </div>
 
