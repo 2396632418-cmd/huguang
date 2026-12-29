@@ -18,12 +18,18 @@ interface PoiImageProps {
   priority?: boolean;
 }
 
-/** 安全编码本地图片 URL（保留 & 等合法路径字符，编码空格、中文、／、—、括号等） */
+/** 安全编码本地图片 URL（自动适配 Vite base 子路径，保留 & 等合法路径字符） */
 export function encodeAssetPath(rawPath: string): string {
   if (/^https?:\/\//i.test(rawPath) || rawPath.startsWith('data:')) {
     return rawPath;
   }
-  return encodeURI(rawPath);
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const withBase =
+    rawPath.startsWith('/') && !rawPath.startsWith(normalizedBase)
+      ? `${normalizedBase}${rawPath.slice(1)}`
+      : rawPath;
+  return encodeURI(withBase);
 }
 
 const FALLBACK_ICON: Record<StopCategory, (cls: string) => React.ReactNode> = {
