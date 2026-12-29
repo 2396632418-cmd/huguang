@@ -1,6 +1,8 @@
+import { ALL_POIS } from '../data/pois';
 import { RecommendedRoute } from '../data/recommendedRoutes';
 import { SEASONAL_TOPICS } from '../data/seasonalTopics';
 import { isMondayClosedRoute, isMondayToday } from './alerts';
+import { computeRouteSummary } from './routeMatcher';
 import { ShanghaiLiveWeather } from './weather';
 
 export type CardRarity = 'limited' | 'rare' | 'common';
@@ -95,10 +97,8 @@ export function buildSpecificReason(
   const mondayClause =
     monday && !isMondayClosedRoute(route) ? '，已避开周一闭馆场馆' : '';
 
-  const budgetClause =
-    route.budgetCny[0] === 0 && route.budgetCny[1] === 0
-      ? '预算 ¥0'
-      : `预算 ¥${route.budgetCny[0]}-${route.budgetCny[1]}`;
+  const actualCost = Math.round(computeRouteSummary(route, ALL_POIS).totalCost);
+  const budgetClause = actualCost === 0 ? '预估 ¥0' : `预估约 ¥${actualCost}`;
 
   return `${weatherClause}${mondayClause}；${durationPhrase}，在${targetArea}${stopSpanPhrase}，${budgetClause}。`;
 }

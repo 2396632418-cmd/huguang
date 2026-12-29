@@ -55,7 +55,7 @@ import {
 } from '../data/recommendedRoutes';
 import { ALL_POIS } from '../data/pois';
 import {
-  formatBudgetRange,
+  computeRouteSummary,
   formatDurationRange,
   getRouteCoverImage,
   toPresetRoute,
@@ -1176,7 +1176,12 @@ export const RoutePanel: React.FC<RoutePanelProps> = ({
                     <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[11px] font-semibold text-[#1E4D3B] tabular-nums">
                       <span>{formatDurationRange(route.durationHours)}</span>
                       <span className="text-[#9AA8A0]">·</span>
-                      <span className="text-[#B84A39]">{formatBudgetRange(route.budgetCny)}</span>
+                      <span className="text-[#B84A39]">
+                        {(() => {
+                          const c = Math.round(computeRouteSummary(route, ALL_POIS).totalCost);
+                          return c > 0 ? `约 ¥${c}` : '免费';
+                        })()}
+                      </span>
                       <span className="text-[#9AA8A0]">·</span>
                       <span className="text-[#5C6B63] font-medium">
                         {TRANSPORT_META[converted.travelMode]?.emoji}{' '}

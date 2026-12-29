@@ -15,7 +15,7 @@ import {
   PassportState,
 } from '../utils/passport';
 import {
-  formatBudgetRange,
+  computeRouteSummary,
   formatDurationRange,
   getRouteCoverImage,
   toPresetRoute,
@@ -431,7 +431,12 @@ export const MyRoutesPage: React.FC<MyRoutesPageProps> = ({
                       </p>
                       <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-[#1E4D3B] tabular-nums">
                         <span>{formatDurationRange(route.durationHours)} · {route.area}</span>
-                        <span className="text-[#B84A39]">{formatBudgetRange(route.budgetCny)}</span>
+                        <span className="text-[#B84A39]">
+                          {(() => {
+                            const c = Math.round(computeRouteSummary(route, allPois).totalCost);
+                            return c > 0 ? `约 ¥${c}` : '免费';
+                          })()}
+                        </span>
                       </div>
                       <button
                         type="button"

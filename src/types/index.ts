@@ -175,6 +175,10 @@ export interface SavedRoute {
   freehandPaths: FreehandPath[];
   /** 用户手动微调的总花费覆盖值（为 null 时自动累加各点花费） */
   manualTotalCost: number | null;
+  /** 出发时间（如 "09:30" / "16:30"），刷新后保持一致 */
+  startTime?: string;
+  /** 是否自动插入午餐/歇脚时段，刷新后保持一致 */
+  includeLunch?: boolean;
   updatedAt: number;
   isPreset?: boolean;
 }

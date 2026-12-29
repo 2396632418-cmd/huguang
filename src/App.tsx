@@ -147,9 +147,11 @@ export function App() {
   const [manualTotalCost, setManualTotalCost] = useState<number | null>(
     initialRoute.manualTotalCost ?? null
   );
-  // 时间轴设置（默认 09:30 出发、自动插入 60 分钟午餐/歇脚时段）
-  const [startTime, setStartTime] = useState('09:30');
-  const [includeLunch, setIncludeLunch] = useState(true);
+  // 时间轴设置（优先从 localStorage 恢复，刷新不重置出发时间与午餐开关）
+  const [startTime, setStartTime] = useState(initialRoute.startTime || '09:30');
+  const [includeLunch, setIncludeLunch] = useState(
+    typeof initialRoute.includeLunch === 'boolean' ? initialRoute.includeLunch : true
+  );
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavoriteIds());
   const [customPois, setCustomPois] = useState<PoiItem[]>(() => loadCustomPois());
   const [pendingPinLatLng, setPendingPinLatLng] = useState<LatLng | null>(null);
@@ -258,7 +260,7 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2600);
   }, []);
 
-  // 持久化当前路线（含打卡状态）
+  // 持久化当前路线（含打卡状态、出发时间、午餐开关）
   useEffect(() => {
     saveActiveRoute({
       id: initialRoute.id,
@@ -267,9 +269,11 @@ export function App() {
       stops,
       freehandPaths,
       manualTotalCost,
+      startTime,
+      includeLunch,
       updatedAt: Date.now(),
     });
-  }, [initialRoute.id, routeTitle, travelMode, stops, freehandPaths, manualTotalCost]);
+  }, [initialRoute.id, routeTitle, travelMode, stops, freehandPaths, manualTotalCost, startTime, includeLunch]);
 
   useEffect(() => {
     saveFavoriteIds(favoriteIds);
