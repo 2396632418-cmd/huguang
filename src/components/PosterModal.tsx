@@ -74,11 +74,12 @@ const StopThumbOrStamp: React.FC<StopThumbOrStampProps> = ({ poi, stop, idx, sho
 
   if (!allowRealPhoto) {
     const bgColor = JOURNAL_PLACEHOLDER_COLORS[stop.category] || '#5B7C99';
+    const fullName = stop.name.replace(/（.*?）/g, '').replace(/\s*&\s*.*$/, '').trim() || stop.name;
     return (
       <div
         style={{
-          width: '62px',
-          height: '48px',
+          width: '66px',
+          minHeight: '48px',
           borderRadius: '8px',
           backgroundColor: bgColor,
           backgroundImage:
@@ -89,7 +90,7 @@ const StopThumbOrStamp: React.FC<StopThumbOrStampProps> = ({ poi, stop, idx, sho
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '4px',
+          padding: '6px 5px',
           boxSizing: 'border-box',
           overflow: 'hidden',
         }}
@@ -105,20 +106,17 @@ const StopThumbOrStamp: React.FC<StopThumbOrStampProps> = ({ poi, stop, idx, sho
         />
         <span
           style={{
-            fontSize: '9.5px',
+            fontSize: fullName.length >= 8 ? '7.5px' : fullName.length >= 5 ? '8.5px' : '9.5px',
             fontWeight: 800,
             color: '#FAF7F0',
-            lineHeight: 1.15,
+            lineHeight: 1.2,
             textAlign: 'center',
-            letterSpacing: '0.02em',
-            maxWidth: '50px',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            wordBreak: 'break-word',
             position: 'relative',
+            maxWidth: '56px',
           }}
         >
-          {shortStopName(stop.name).slice(0, 4)}
+          {fullName}
         </span>
         <span
           style={{

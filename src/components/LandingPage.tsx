@@ -442,7 +442,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {/* 7. 底部真实数据说明区（去掉硬编码社交证明数字） */}
             <div className="flex items-center flex-wrap gap-2.5 pt-2 text-[12.5px] text-[#5C6B63]">
               <span className="font-semibold text-[#2C3531]">
-                收录 {ALL_POIS.length} 个实拍点位 · {RECOMMENDED_ROUTES.length} 条精选路线
+                收录 {ALL_POIS.length} 个点位 · {RECOMMENDED_ROUTES.length} 条精选路线
               </span>
               <a
                 href="#/my-routes"

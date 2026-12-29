@@ -68,8 +68,7 @@ const FALLBACK_ICON: Record<StopCategory, (cls: string) => React.ReactNode> = {
 };
 
 function cleanDisplayTitle(raw: string): string {
-  const short = raw.replace(/（.*?）/g, '').replace(/\s*[|｜&—／/].*$/, '').trim();
-  return short.length > 8 ? `${short.slice(0, 7)}…` : short || '上海';
+  return raw.replace(/（.*?）/g, '').replace(/\s*[|｜&—／/].*$/, '').trim() || raw.trim() || '上海';
 }
 
 export const PoiImage: React.FC<PoiImageProps> = ({
@@ -139,8 +138,15 @@ export const PoiImage: React.FC<PoiImageProps> = ({
           {showFallbackLabel && (
             <>
               <span
-                className="font-serif-cn font-bold text-[#FAF7F0] tracking-wide leading-tight truncate max-w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
-                style={{ fontSize: 'clamp(11px, 2.2cqw, 20px)' }}
+                className="font-serif-cn font-bold text-[#FAF7F0] tracking-wide leading-snug break-words max-w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
+                style={{
+                  fontSize:
+                    displayTitle.length >= 10
+                      ? 'clamp(9.5px, 1.5cqw, 13px)'
+                      : displayTitle.length >= 7
+                      ? 'clamp(10px, 1.8cqw, 16px)'
+                      : 'clamp(11px, 2.2cqw, 20px)',
+                }}
               >
                 {displayTitle}
               </span>
