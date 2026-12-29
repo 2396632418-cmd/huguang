@@ -819,10 +819,12 @@ export function App() {
 
     setRouteTitle(preset.title);
     setTravelMode(preset.travelMode);
-    // 夜景线保持默认 16:30（无午餐）；非夜景线保留用户当前出发时间与午餐开关，不强行重置
+    // 夜线默认 16:30 且无午餐；白天路线跨 11:30-13:30 默认开启午餐（不被旧状态 false 挡住），保留用户已选的白天出发时间
     if (preset.isNightRoute) {
       setStartTime(preset.defaultStartTime ?? '16:30');
       setIncludeLunch(false);
+    } else if (nextStops.length >= 3) {
+      setIncludeLunch(true);
     }
     setStops(nextStops);
     setManualTotalCost(null);

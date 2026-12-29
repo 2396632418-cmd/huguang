@@ -130,8 +130,10 @@ export function computeRouteSummary(
       ? 'bike'
       : 'walk';
 
+  // 仅真正的夜上海分类或短时夜景线判为夜线；全天白天经典线（如「外滩晨光—豫园—上博—南京路夜景线」）绝不误判
   const isNightRoute =
-    route.category === 'night' || /夜景|蓝调|夜色|夜生活/.test(route.name);
+    route.category === 'night' ||
+    (route.durationHours[1] <= 4 && /夜景|蓝调|夜色|夜生活/.test(route.name));
 
   const stops = matchedPois.map((p) => ({
     uid: p.id,
@@ -196,8 +198,10 @@ export function toPresetRoute(
   const stopStayMinutes: Record<string, number> = {};
   const matchedPois: PoiItem[] = [];
 
+  // 仅真正的夜上海分类或短时夜景线判为夜线；全天白天经典线（如「外滩晨光—豫园—上博—南京路夜景线」）绝不误判
   const isNightRoute =
-    route.category === 'night' || /夜景|蓝调|夜色|夜生活/.test(route.name);
+    route.category === 'night' ||
+    (route.durationHours[1] <= 4 && /夜景|蓝调|夜色|夜生活/.test(route.name));
 
   for (const s of route.stops) {
     const poi = resolveStopPoi(s.name, s.inCatalog, allPois);
