@@ -9,7 +9,11 @@ import { copyToClipboard, generateWechatGroupCopy } from '../utils/export';
 import { encodeRouteCode, shortDisplayCode } from '../utils/routeShare';
 import { isMondayClosedName, isMondayToday, requiresReservation } from '../utils/alerts';
 import { StampSvg } from './StampSvg';
-import { encodeAssetPath } from './PoiImage';
+import {
+  encodeAssetPath,
+  JOURNAL_PLACEHOLDER_COLORS,
+  SHOW_UNVERIFIED_PHOTOS,
+} from './PoiImage';
 
 interface PosterModalProps {
   open: boolean;
@@ -62,10 +66,75 @@ interface StopThumbOrStampProps {
   shortDate: string;
 }
 
-/** 分享长图右侧景区实拍图（base-aware 路径，失败回退为印章，绝不破图或显示 alt 文字） */
+/** 分享长图右侧位：合规模式下统一渲染「主题色 + 票根虚线纹理 + 地点名」手账小卡（不请求未核实实拍图） */
 const StopThumbOrStamp: React.FC<StopThumbOrStampProps> = ({ poi, stop, idx, shortDate }) => {
   const [failed, setFailed] = useState(false);
-  const src = poi?.imageUrl ? encodeAssetPath(poi.imageUrl) : '';
+  const allowRealPhoto = SHOW_UNVERIFIED_PHOTOS && Boolean(poi?.imageUrl);
+  const src = allowRealPhoto && poi?.imageUrl ? encodeAssetPath(poi.imageUrl) : '';
+
+  if (!allowRealPhoto) {
+    const bgColor = JOURNAL_PLACEHOLDER_COLORS[stop.category] || '#5B7C99';
+    return (
+      <div
+        style={{
+          width: '62px',
+          height: '48px',
+          borderRadius: '8px',
+          backgroundColor: bgColor,
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.16) 0.75px, transparent 0.75px), linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.14) 100%)',
+          backgroundSize: '8px 8px, 100% 100%',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '4px',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            inset: '3px',
+            borderRadius: '5px',
+            border: '1px dashed rgba(250, 247, 240, 0.4)',
+            pointerEvents: 'none',
+          }}
+        />
+        <span
+          style={{
+            fontSize: '9.5px',
+            fontWeight: 800,
+            color: '#FAF7F0',
+            lineHeight: 1.15,
+            textAlign: 'center',
+            letterSpacing: '0.02em',
+            maxWidth: '50px',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            position: 'relative',
+          }}
+        >
+          {shortStopName(stop.name).slice(0, 4)}
+        </span>
+        <span
+          style={{
+            fontSize: '6.5px',
+            fontFamily: 'ui-monospace, monospace',
+            color: 'rgba(250,247,240,0.78)',
+            letterSpacing: '0.1em',
+            marginTop: '2px',
+            position: 'relative',
+          }}
+        >
+          {shortDate}
+        </span>
+      </div>
+    );
+  }
 
   if (!src || failed) {
     return (
@@ -509,7 +578,7 @@ export const PosterModal: React.FC<PosterModalProps> = ({
           <div className="flex items-center justify-between gap-2 px-0.5">
             <span className="text-[11px] text-[#CFC8BC]">
               {mode === 'share'
-                ? '右侧展示景区实拍图（加载失败自动回退印章）'
+                ? '右侧为分类主题色票根卡（合规手账风）'
                 : '右侧展示站点印章状态（与行程打卡同步）'}
             </span>
             <button

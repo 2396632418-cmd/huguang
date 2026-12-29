@@ -1,8 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { Coffee, Footprints, Landmark, MapPin, ShoppingBag, Trees } from 'lucide-react';
-import { CATEGORY_META, StopCategory } from '../types';
+import { StopCategory } from '../types';
 
-/** 模块级已加载图片缓存：避免切换分类/返回首页时重复闪白 */
+/**
+ * 图片合规总开关：
+ * - false：全站断开未核实授权的实拍图展示，统一使用「分类主题色 + 票根/印章纹理 + 地点名大字」手账风占位
+ * - true：恢复展示已授权图片（public/images/ 原始文件均已完整保留）
+ */
+export const SHOW_UNVERIFIED_PHOTOS = false;
+
+/** 分类主题色规范（手账票根占位专用） */
+export const JOURNAL_PLACEHOLDER_COLORS: Record<StopCategory, string> = {
+  landmark: '#B85A4A',
+  park: '#5F7A61',
+  shopping: '#D9824C',
+  citywalk: '#5B7C99',
+  cafe: '#8C6A54',
+  custom: '#3D3D3D',
+};
+
+const CATEGORY_EN_LABEL: Record<StopCategory, string> = {
+  landmark: 'LANDMARK',
+  park: 'PARK',
+  shopping: 'SHOPPING',
+  citywalk: 'CITYWALK',
+  cafe: 'CAFE',
+  custom: 'CUSTOM',
+};
+
+/** 模块级已加载图片缓存 */
 const loadedImageCache = new Set<string>();
 
 interface PoiImageProps {
@@ -12,13 +38,13 @@ interface PoiImageProps {
   className?: string;
   /** 占位图标尺寸 */
   iconClassName?: string;
-  /** 降级占位时是否展示下方标签文案 */
+  /** 降级占位时是否展示地点名大字 */
   showFallbackLabel?: boolean;
-  /** 首屏核心封面图开启：eager 加载 + fetchPriority="high" + 初始不透明 */
+  /** 首屏核心封面图开启：eager 加载 */
   priority?: boolean;
 }
 
-/** 安全编码本地图片 URL（自动适配 Vite base 子路径，保留 & 等合法路径字符） */
+/** 安全编码本地图片 URL（自动适配 Vite base 子路径） */
 export function encodeAssetPath(rawPath: string): string {
   if (/^https?:\/\//i.test(rawPath) || rawPath.startsWith('data:')) {
     return rawPath;
@@ -41,16 +67,22 @@ const FALLBACK_ICON: Record<StopCategory, (cls: string) => React.ReactNode> = {
   custom: (cls) => <MapPin className={cls} strokeWidth={1.6} />,
 };
 
+function cleanDisplayTitle(raw: string): string {
+  const short = raw.replace(/（.*?）/g, '').replace(/\s*[|｜&—／/].*$/, '').trim();
+  return short.length > 8 ? `${short.slice(0, 7)}…` : short || '上海';
+}
+
 export const PoiImage: React.FC<PoiImageProps> = ({
   src,
   alt,
   category,
   className = 'w-full h-full',
-  iconClassName = 'w-10 h-10 text-white/90',
+  iconClassName = 'w-5 h-5 text-white/90',
   showFallbackLabel = true,
   priority = false,
 }) => {
-  const encodedSrc = src ? encodeAssetPath(src) : '';
+  const allowRealPhoto = SHOW_UNVERIFIED_PHOTOS && Boolean(src);
+  const encodedSrc = allowRealPhoto && src ? encodeAssetPath(src) : '';
   const [loaded, setLoaded] = useState(() =>
     Boolean(encodedSrc && (loadedImageCache.has(encodedSrc) || priority))
   );
@@ -61,22 +93,63 @@ export const PoiImage: React.FC<PoiImageProps> = ({
     setLoaded(Boolean(encodedSrc && (loadedImageCache.has(encodedSrc) || priority)));
   }, [encodedSrc, priority]);
 
-  const meta = CATEGORY_META[category];
+  const bgColor = JOURNAL_PLACEHOLDER_COLORS[category] || '#5B7C99';
+  const enLabel = CATEGORY_EN_LABEL[category] || 'SHANGHAI';
+  const displayTitle = cleanDisplayTitle(alt);
 
-  if (!src || failed) {
+  // 合规手账风占位（主题色底 + 票根虚线框 + 邮戳圆环纹理 + 地点名大字）
+  if (!allowRealPhoto || failed) {
     return (
       <div
-        className={`relative flex flex-col items-center justify-center overflow-hidden ${className}`}
-        style={{ background: meta.gradient }}
+        className={`relative flex flex-col items-center justify-center overflow-hidden select-none ${className}`}
+        style={{
+          backgroundColor: bgColor,
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.14) 0.8px, transparent 0.8px), linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0.14) 100%)',
+          backgroundSize: '10px 10px, 100% 100%',
+        }}
+        role="img"
+        aria-label={alt}
       >
-        <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10" />
-        <div className="absolute -bottom-8 -left-5 w-20 h-20 rounded-full bg-black/10" />
-        {FALLBACK_ICON[category](iconClassName)}
-        {showFallbackLabel && (
-          <span className="mt-1.5 px-2 text-center text-[10px] tracking-[0.14em] text-white/85 font-medium truncate max-w-full">
-            {alt}
+        {/* 票根内框（虚线） */}
+        <div
+          className="absolute inset-1.5 rounded-[inherit] pointer-events-none"
+          style={{ border: '1px dashed rgba(250, 247, 240, 0.34)' }}
+        />
+
+        {/* 右上角复古淡邮戳纹理 */}
+        <div
+          className="absolute -top-3 -right-3 w-14 h-14 rounded-full pointer-events-none flex items-center justify-center -rotate-12"
+          style={{
+            border: '1.5px solid rgba(250, 247, 240, 0.28)',
+            boxShadow: 'inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(250, 247, 240, 0.16)',
+          }}
+        >
+          <span className="text-[6px] font-mono font-bold tracking-[0.12em] text-white/30">
+            沪逛
           </span>
-        )}
+        </div>
+
+        {/* 左下角微光圆晕 */}
+        <div className="absolute -bottom-6 -left-6 w-16 h-16 rounded-full bg-white/8 pointer-events-none" />
+
+        {/* 核心视觉：分类图标 + 地点名大字 + 英文小标 */}
+        <div className="relative z-10 flex flex-col items-center justify-center px-2.5 text-center max-w-full">
+          <div className="opacity-90 mb-1">{FALLBACK_ICON[category](iconClassName)}</div>
+          {showFallbackLabel && (
+            <>
+              <span
+                className="font-serif-cn font-bold text-[#FAF7F0] tracking-wide leading-tight truncate max-w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
+                style={{ fontSize: 'clamp(11px, 2.2cqw, 20px)' }}
+              >
+                {displayTitle}
+              </span>
+              <span className="mt-0.5 text-[7.5px] font-mono tracking-[0.2em] text-[#FAF7F0]/70 uppercase">
+                {enLabel}
+              </span>
+            </>
+          )}
+        </div>
       </div>
     );
   }
@@ -97,7 +170,6 @@ export const PoiImage: React.FC<PoiImageProps> = ({
           setLoaded(true);
         }}
         onError={() => {
-          console.warn('[PoiImage] 图片加载失败:', encodedSrc, `(${alt})`);
           setFailed(true);
         }}
         className={`w-full h-full object-cover transition-opacity duration-300 ease-out ${
