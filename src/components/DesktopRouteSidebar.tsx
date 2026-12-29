@@ -345,8 +345,8 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
         )}
       </div>
 
-      {/* 5. 底部吸底操作栏（紧凑 2 行 4 按钮 + 居中手账提示） */}
-      <footer className="px-5 py-3 border-t border-[#1E4D3B]/10 bg-[#FAF7F0] space-y-2 shrink-0">
+      {/* 5. 底部吸底操作栏（精简双按钮 + 提示条与群投票） */}
+      <footer className="px-5 py-2.5 border-t border-[#1E4D3B]/10 bg-[#FAF7F0] space-y-1.5 shrink-0">
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -366,29 +366,7 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={stops.length === 0}
-            onClick={onCopyWechatCopy}
-            className="h-8 rounded-lg bg-white border border-[#1E4D3B]/20 hover:border-[#1E4D3B]/60 text-[#2C3531] text-[11.5px] font-medium disabled:opacity-40 cursor-pointer transition-colors"
-          >
-            复制行程文字
-          </button>
-          <button
-            type="button"
-            disabled={stops.length === 0}
-            onClick={onCopyCopywriting}
-            className="h-8 rounded-lg bg-white border border-[#1E4D3B]/20 hover:border-[#1E4D3B]/60 text-[#2C3531] text-[11.5px] font-medium disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <span className="px-1 py-[1px] rounded-[3px] bg-[#E23B3B] text-white text-[8px] font-bold leading-none">
-              小红书
-            </span>
-            <span>小红书文案</span>
-          </button>
-        </div>
-
-        <div className="flex items-center justify-between text-[10px] text-[#7D8680] pt-0.5">
+        <div className="flex items-center justify-between text-[10px] text-[#7D8680]">
           <span>已生成 {stops.length} 个站点 · 适合半日 Citywalk ♡</span>
           <a
             href="#/share/current"

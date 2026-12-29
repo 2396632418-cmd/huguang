@@ -1717,15 +1717,15 @@ export const RoutePanel: React.FC<RoutePanelProps> = ({
           </div>
         )}
 
-        {/* 底部固定双层 4 按钮栏 + 安全距 */}
+        {/* 底部固定双按钮栏 + 提示条与群投票（收紧留白，释放列表空间） */}
         {!isCollapsed && (
-          <div className="shrink-0 px-4 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] border-t border-[#1E4D3B]/10 bg-[#FAF7F0] space-y-2">
+          <div className="shrink-0 px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-[#1E4D3B]/10 bg-[#FAF7F0] space-y-1.5">
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 disabled={stops.length === 0}
                 onClick={onOpenPoster}
-                className="h-[46px] rounded-lg bg-[#1E4D3B] text-white text-[13.5px] font-bold disabled:opacity-40 cursor-pointer"
+                className="h-[42px] rounded-lg bg-[#1E4D3B] text-white text-[13px] font-bold disabled:opacity-40 cursor-pointer"
               >
                 导出海报 ▾
               </button>
@@ -1735,34 +1735,19 @@ export const RoutePanel: React.FC<RoutePanelProps> = ({
                 onClick={() => {
                   if (routeLinks?.amapUrl) window.open(routeLinks.amapUrl, '_blank', 'noopener,noreferrer');
                 }}
-                className="h-[46px] rounded-lg bg-white border border-[#1E4D3B]/35 text-[#1E4D3B] text-[13.5px] font-bold disabled:opacity-40 cursor-pointer"
+                className="h-[42px] rounded-lg bg-white border border-[#1E4D3B]/35 text-[#1E4D3B] text-[13px] font-bold disabled:opacity-40 cursor-pointer"
               >
                 整线导航
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={stops.length === 0}
-                onClick={onCopyWechatCopy}
-                className="h-[40px] rounded-lg bg-white border border-[#1E4D3B]/20 text-[12.5px] font-medium text-[#2C3531] disabled:opacity-40 cursor-pointer"
+            <div className="flex items-center justify-between text-[10px] text-[#7D8680]">
+              <span>已生成 {stops.length} 个站点 · 适合半日 Citywalk ♡</span>
+              <a
+                href="#/share/current"
+                className="font-semibold text-[#1E4D3B] hover:text-[#B84A39] whitespace-nowrap"
               >
-                复制行程文字
-              </button>
-              <button
-                type="button"
-                disabled={stops.length === 0}
-                onClick={onCopyCopywriting}
-                className="h-[40px] rounded-lg bg-white border border-[#1E4D3B]/20 text-[12.5px] font-medium text-[#2C3531] disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-1.5"
-              >
-                <span className="px-1 py-[1px] rounded-[3px] bg-[#E23B3B] text-white text-[8.5px] font-bold leading-none">
-                  小红书
-                </span>
-                <span>小红书文案</span>
-              </button>
-            </div>
-            <div className="text-center text-[10px] text-[#7D8680]">
-              已生成 {stops.length} 个站点 · 适合半日 Citywalk ♡
+                一起逛 · 群投票 →
+              </a>
             </div>
           </div>
         )}
