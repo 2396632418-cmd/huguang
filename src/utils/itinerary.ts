@@ -387,6 +387,47 @@ export function buildItineraryTimeline(
     };
   }
 
+  const lunchWindowStart = 11 * 60 + 30;
+  const lunchWindowEnd = 13 * 60 + 30;
+  const noonMin = 12 * 60;
+
+  // 第一遍预排：算出每站不加午餐时的预计离开时刻与每段交通
+  const preSegments: Array<EvaluatedSegment | null> = [];
+  const preLeaves: number[] = [];
+  let preCursor = startMin;
+  for (let i = 0; i < stops.length; i++) {
+    const stay = Math.max(0, Number(stops[i].stayMinutes) || 0);
+    preCursor += stay;
+    preLeaves.push(preCursor);
+    if (i < stops.length - 1) {
+      const segMode: TravelMode = stops[i].nextMode ?? options.mode;
+      const seg = evaluateSegment(stops[i], stops[i + 1], segMode);
+      preSegments.push(seg);
+      preCursor += seg.minutes;
+    } else {
+      preSegments.push(null);
+    }
+  }
+
+  // 若行程跨越 11:30-13:30 且未关闭午餐，挑选「最接近 12:00」的站点边界（非最后一站）插入 60 分钟午餐
+  let bestLunchAfterIdx = -1;
+  const tripCrossesLunch =
+    options.includeLunch &&
+    stops.length >= 2 &&
+    startMin < lunchWindowEnd &&
+    preCursor > lunchWindowStart;
+  if (tripCrossesLunch) {
+    let bestDiff = Infinity;
+    for (let i = 0; i < stops.length - 1; i++) {
+      const diff = Math.abs(preLeaves[i] - noonMin);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestLunchAfterIdx = i;
+      }
+    }
+  }
+
+  // 第二遍正式生成时间轴：在最接近 12:00 的边界插入午餐，后续站点整体顺延 lunchDuration 分钟
   let cursor = startMin;
   let lunchInserted = false;
   let totalLunchMinutes = 0;
@@ -415,13 +456,7 @@ export function buildItineraryTimeline(
 
     cursor = leaveMinutes;
 
-    // 只要行程跨越 11:30 - 13:30 时段（离开在窗口内，或单站停留区间与窗口相交）且还未插入午餐，自动插入 60 分钟午餐/歇脚
-    const lunchWindowStart = 11 * 60 + 30;
-    const lunchWindowEnd = 13 * 60 + 30;
-    const crossesLunch =
-      (cursor >= lunchWindowStart && cursor <= lunchWindowEnd) ||
-      (arriveMinutes < lunchWindowEnd && leaveMinutes > lunchWindowStart);
-    if (options.includeLunch && !lunchInserted && i < stops.length - 1 && crossesLunch) {
+    if (i === bestLunchAfterIdx && !lunchInserted) {
       lunchInserted = true;
       insertLunchAfter = true;
       lunchStartText = formatClock(cursor);
@@ -433,7 +468,7 @@ export function buildItineraryTimeline(
     let segmentAfter: EvaluatedSegment | null = null;
     if (i < stops.length - 1) {
       const segMode: TravelMode = stop.nextMode ?? options.mode;
-      segmentAfter = evaluateSegment(stop, stops[i + 1], segMode);
+      segmentAfter = preSegments[i] ?? evaluateSegment(stop, stops[i + 1], segMode);
       totalDistanceKm += segmentAfter.km;
       totalTransportMinutes += segmentAfter.minutes;
       totalTransportCost += segmentAfter.cost;
