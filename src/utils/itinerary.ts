@@ -415,14 +415,13 @@ export function buildItineraryTimeline(
 
     cursor = leaveMinutes;
 
-    // 跨越 11:30 - 13:30 时段且还未插入午餐（且不是最后一站），自动插入推荐午餐/歇脚 60 分钟
-    if (
-      options.includeLunch &&
-      !lunchInserted &&
-      i < stops.length - 1 &&
-      cursor >= 11 * 60 + 30 &&
-      cursor <= 13 * 60 + 30
-    ) {
+    // 只要行程跨越 11:30 - 13:30 时段（离开在窗口内，或单站停留区间与窗口相交）且还未插入午餐，自动插入 60 分钟午餐/歇脚
+    const lunchWindowStart = 11 * 60 + 30;
+    const lunchWindowEnd = 13 * 60 + 30;
+    const crossesLunch =
+      (cursor >= lunchWindowStart && cursor <= lunchWindowEnd) ||
+      (arriveMinutes < lunchWindowEnd && leaveMinutes > lunchWindowStart);
+    if (options.includeLunch && !lunchInserted && i < stops.length - 1 && crossesLunch) {
       lunchInserted = true;
       insertLunchAfter = true;
       lunchStartText = formatClock(cursor);
