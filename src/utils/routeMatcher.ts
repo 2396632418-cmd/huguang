@@ -91,7 +91,12 @@ export interface ComputedRouteSummary {
   totalMinutes: number;
   durationText: string;
   totalDistanceKm: number;
+  /** 总花费 = 各景点门票 + 各段跨江轮渡费 + 各段地铁/交通新票价之和 */
   totalCost: number;
+  ticketCost: number;
+  metroCost: number;
+  ferryCost: number;
+  costBreakdownText?: string;
   crossesRiver: boolean;
 }
 
@@ -148,6 +153,23 @@ export function computeRouteSummary(
     includeLunch: !isNightRoute && stops.length >= 4,
   });
 
+  let metroCost = 0;
+  let ferryCost = 0;
+  for (const e of timeline.entries) {
+    const seg = e.segmentAfter;
+    if (!seg || seg.cost <= 0) continue;
+    if (seg.label === '跨江轮渡') {
+      ferryCost += seg.cost;
+    } else if (seg.mode === 'metro') {
+      metroCost += seg.cost;
+    }
+  }
+  const ticketCost = Math.round(timeline.totalTicketCost);
+  const parts: string[] = [];
+  if (metroCost > 0) parts.push(`地铁 ¥${Math.round(metroCost)}`);
+  if (ferryCost > 0) parts.push(`轮渡 ¥${Math.round(ferryCost)}`);
+  const costBreakdownText = parts.length > 0 ? `含${parts.join(' + ')}` : undefined;
+
   return {
     matchedPois,
     travelMode,
@@ -155,6 +177,10 @@ export function computeRouteSummary(
     durationText: formatDuration(timeline.totalMinutes),
     totalDistanceKm: timeline.totalDistanceKm,
     totalCost: Math.round(timeline.totalTicketCost + timeline.totalTransportCost),
+    ticketCost,
+    metroCost: Math.round(metroCost),
+    ferryCost: Math.round(ferryCost),
+    costBreakdownText,
     crossesRiver,
   };
 }

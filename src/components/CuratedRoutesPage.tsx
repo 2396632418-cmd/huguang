@@ -296,7 +296,14 @@ export const CuratedRoutesPage: React.FC<CuratedRoutesPageProps> = ({
                       <span className="text-[#9AA8A0]">·</span>
                       <span>约 {summary.durationText}</span>
                       <span className="text-[#9AA8A0]">·</span>
-                      <span className="text-[#B84A39]">预计 {costText}</span>
+                      <span className="text-[#B84A39]" title={summary.costBreakdownText}>
+                        预计 {costText}
+                      </span>
+                      {summary.costBreakdownText && (
+                        <span className="text-[10px] font-medium text-[#7D8680]">
+                          （{summary.costBreakdownText}）
+                        </span>
+                      )}
                     </div>
 
                     {pitfall && (

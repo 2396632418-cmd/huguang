@@ -119,6 +119,25 @@ export const DesktopRouteSidebar: React.FC<DesktopRouteSidebarProps> = ({
         <div className="px-1">
           <div className="text-[14px] font-bold text-[#1E4D3B]">预计 ¥{totalCost}</div>
           <div className="text-[10px] text-[#6B756F]">人均花费</div>
+          {(() => {
+            let metroFee = 0;
+            let ferryFee = 0;
+            for (const e of timeline.entries) {
+              const s = e.segmentAfter;
+              if (!s || s.cost <= 0) continue;
+              if (s.label === '跨江轮渡') ferryFee += s.cost;
+              else if (s.mode === 'metro') metroFee += s.cost;
+            }
+            const parts: string[] = [];
+            if (metroFee > 0) parts.push(`地铁 ¥${Math.round(metroFee)}`);
+            if (ferryFee > 0) parts.push(`轮渡 ¥${Math.round(ferryFee)}`);
+            if (parts.length === 0) return null;
+            return (
+              <div className="text-[9px] text-[#B84A39] leading-tight mt-0.5 truncate" title={`含${parts.join(' + ')}`}>
+                含{parts.join(' + ')}
+              </div>
+            );
+          })()}
         </div>
       </div>
 

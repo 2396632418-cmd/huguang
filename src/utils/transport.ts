@@ -1,4 +1,10 @@
 import { TravelMode } from '../types';
+import { calculateShanghaiMetroFare } from './metroFare';
+
+export { calculateShanghaiMetroFare };
+
+/** 兼容旧调用名，统一复用 calculateShanghaiMetroFare */
+export const calcShanghaiMetroFare = calculateShanghaiMetroFare;
 
 export interface TransportMeta {
   key: TravelMode;
@@ -22,25 +28,6 @@ export const TRANSPORT_META: Record<TravelMode, TransportMeta> = {
   bus: TRANSPORT_OPTIONS[3],
   taxi: TRANSPORT_OPTIONS[4],
 };
-
-/**
- * 2026年12月1日 上海轨交新票价阶梯（按里程 d km 计算）
- * 0-4km: 3元 | 4-8km: 4元 | 8-12km: 5元 | 12-16km: 6元 | 16-23km: 7元
- * 23-30km: 8元 | 30-40km: 9元 | 40-50km: 10元 | >50km: 每15km加1元
- */
-export function calcShanghaiMetroFare(distanceKm: number): number {
-  const d = Math.max(0, distanceKm);
-  if (d <= 0) return 0;
-  if (d <= 4) return 3;
-  if (d <= 8) return 4;
-  if (d <= 12) return 5;
-  if (d <= 16) return 6;
-  if (d <= 23) return 7;
-  if (d <= 30) return 8;
-  if (d <= 40) return 9;
-  if (d <= 50) return 10;
-  return 10 + Math.ceil((d - 50) / 15);
-}
 
 export interface TransportEstimate {
   mode: TravelMode;
