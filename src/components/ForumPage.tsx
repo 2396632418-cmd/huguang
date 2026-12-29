@@ -35,8 +35,8 @@ const SEED_POSTS: ForumPost[] = [
     budgetPerPerson: 38,
     stopNames: ['武康大楼', '武康路 — 安福路', '五原路', '乌鲁木齐中路'],
     photo: '/images/citywalk/武康路 — 安福路.jpg',
-    likes: 128,
-    favs: 76,
+    likes: 0,
+    favs: 0,
     createdAt: '2026-12-26',
   },
   {
@@ -49,8 +49,8 @@ const SEED_POSTS: ForumPost[] = [
     budgetPerPerson: 32,
     stopNames: ['鲁迅公园', '甜爱路', '多伦路文化名人街', '1933老场坊'],
     photo: '/images/park/鲁迅公园.jpg',
-    likes: 94,
-    favs: 61,
+    likes: 0,
+    favs: 0,
     createdAt: '2026-12-25',
   },
   {
@@ -63,8 +63,8 @@ const SEED_POSTS: ForumPost[] = [
     budgetPerPerson: 88,
     stopNames: ['徐家汇书院', '徐家汇天主堂', '徐汇滨江（西岸自然艺术公园／滨江绿地）'],
     photo: '/images/landmark/徐家汇书院.jpg',
-    likes: 73,
-    favs: 45,
+    likes: 0,
+    favs: 0,
     createdAt: '2026-12-24',
   },
   {
@@ -77,8 +77,8 @@ const SEED_POSTS: ForumPost[] = [
     budgetPerPerson: 165,
     stopNames: ['外滩', '陆家嘴滨江', '东方明珠'],
     photo: '/images/landmark/外滩.jpg',
-    likes: 156,
-    favs: 112,
+    likes: 0,
+    favs: 0,
     createdAt: '2026-12-23',
   },
 ];
@@ -346,8 +346,13 @@ export const ForumPage: React.FC<ForumPageProps> = ({ onImportPreset, onToast })
                 )}
                 <div className="p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[#6B756F]">
-                    <span className="inline-flex items-center gap-1 text-[#1E4D3B] font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-[#1E4D3B] font-semibold">
                       <MapPin className="w-3 h-3" /> {post.area} · {post.scene}
+                      {!post.isUserPost && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#EFECE3] text-[#6B6559] text-[9.5px] font-bold">
+                          编辑精选 · 示例
+                        </span>
+                      )}
                     </span>
                     <span className="font-semibold text-[#B84A39] tabular-nums">
                       人均约 ¥{post.budgetPerPerson}

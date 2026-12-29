@@ -36,7 +36,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
     }
     setSubscribed(true);
     setSubEmail('');
-    onToast('订阅成功！每周四上午为你送达最新上海路线');
+    onToast('已保存邮箱到本地演示（暂未接入邮件发送服务）');
   };
 
   return (
@@ -133,26 +133,26 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
 
           {/* 列 4：订阅每周上海路线 */}
           <div className="lg:col-span-5 lg:pl-6">
-            <h4 className="text-[14px] font-bold text-white mb-2">订阅每周上海路线</h4>
+            <h4 className="text-[14px] font-bold text-white mb-2">订阅每周上海路线（本地演示）</h4>
             <p className="text-[13px] text-white/75 mb-3.5">
-              每周四上午，把最新路线送到邮箱。
+              邮件周刊功能即将开放；当前仅在浏览器本地保存，不会发送邮件。
             </p>
             <form onSubmit={handleSubscribe} className="flex items-center gap-2 max-w-[380px]">
               <input
                 type="email"
                 value={subEmail}
                 onChange={(e) => setSubEmail(e.target.value)}
-                placeholder="输入你的邮箱地址"
+                placeholder="输入你的邮箱地址（演示）"
                 className="flex-1 min-w-0 rounded-lg bg-white px-3.5 py-2.5 text-[13px] text-[#2C3531] placeholder:text-[#8A948E] outline-none"
               />
               <button
                 type="submit"
                 className="shrink-0 bg-[#B84A39] hover:bg-[#9E3E30] text-white px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer"
               >
-                {subscribed ? '已订阅' : '订阅'}
+                {subscribed ? '已记录(演示)' : '记录邮箱'}
               </button>
             </form>
-            <p className="text-[11px] text-white/55 mt-2">不打扰，随时可退订。</p>
+            <p className="text-[11px] text-white/55 mt-2">无后端邮件服务，仅本地演示交互。</p>
           </div>
         </div>
 
