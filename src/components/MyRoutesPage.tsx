@@ -336,45 +336,69 @@ export const MyRoutesPage: React.FC<MyRoutesPageProps> = ({
             </a>
           </div>
 
-          {collectedRoutes.length === 0 ? (
-            <div className="rounded-2xl bg-[#FAF8F2] border border-dashed border-[#1E4D3B]/30 p-12 text-center text-[13px] text-[#5C6B63]">
-              还没抽出新路线签，回首页点击「摇一条今日路线 →」即可收入卡册。
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {collectedRoutes.map((route) => {
-                const rarity = getRouteRarity(route);
-                const rMeta = RARITY_META[rarity];
-                const preset = toPresetRoute(route, ALL_POIS);
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {RECOMMENDED_ROUTES.map((route) => {
+              const owned = collectedCardIds.includes(route.id);
+              const rarity = getRouteRarity(route);
+              const rMeta = RARITY_META[rarity];
+              if (!owned) {
                 return (
                   <article
                     key={route.id}
-                    className={`rounded-2xl bg-white p-4 flex flex-col justify-between gap-3 ${rMeta.borderClass}`}
+                    className="rounded-2xl bg-[#F2EDE1]/70 border border-dashed border-[#1E4D3B]/25 p-4 flex flex-col justify-between gap-3 opacity-80"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${rMeta.badgeClass}`}>
-                          {rMeta.label}
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E5DEC9] text-[#6B756F]">
+                          未解锁 · {rMeta.label}
                         </span>
-                        <span className="text-[11px] text-[#6B756F]">{route.area}</span>
+                        <span className="text-[11px] text-[#8A948E]">{route.area}</span>
                       </div>
-                      <h3 className="mt-2 text-[15px] font-bold text-[#1E4D3B] font-serif-cn">
-                        {route.name}
+                      <h3 className="mt-2 text-[15px] font-bold text-[#6B756F] font-serif-cn">
+                        ？？？
                       </h3>
-                      <p className="mt-1 text-[11.5px] text-[#5E6B64] line-clamp-2">{route.note}</p>
+                      <p className="mt-1 text-[11.5px] text-[#8A948E]">
+                        回首页点击「摇一条路线」有机会抽中解锁此签。
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onImportPreset(preset)}
-                      className="w-full py-1.5 rounded-full bg-[#EBF0E8] hover:bg-[#1E4D3B] text-[#1E4D3B] hover:text-white text-[12px] font-semibold cursor-pointer transition-colors"
+                    <a
+                      href="#/"
+                      className="w-full py-1.5 rounded-full bg-white/70 border border-[#1E4D3B]/20 text-[#5C6B63] text-[12px] font-semibold text-center hover:text-[#1E4D3B]"
                     >
-                      载入路线出发 →
-                    </button>
+                      去抽卡解锁 →
+                    </a>
                   </article>
                 );
-              })}
-            </div>
-          )}
+              }
+              const preset = toPresetRoute(route, ALL_POIS);
+              return (
+                <article
+                  key={route.id}
+                  className={`rounded-2xl bg-white p-4 flex flex-col justify-between gap-3 ${rMeta.borderClass}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${rMeta.badgeClass}`}>
+                        {rMeta.label}
+                      </span>
+                      <span className="text-[11px] text-[#6B756F]">{route.area}</span>
+                    </div>
+                    <h3 className="mt-2 text-[15px] font-bold text-[#1E4D3B] font-serif-cn">
+                      {route.name}
+                    </h3>
+                    <p className="mt-1 text-[11.5px] text-[#5E6B64] line-clamp-2">{route.note}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onImportPreset(preset)}
+                    className="w-full py-1.5 rounded-full bg-[#EBF0E8] hover:bg-[#1E4D3B] text-[#1E4D3B] hover:text-white text-[12px] font-semibold cursor-pointer transition-colors"
+                  >
+                    载入路线出发 →
+                  </button>
+                </article>
+              );
+            })}
+          </div>
         </section>
       )}
 

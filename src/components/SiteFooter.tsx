@@ -15,6 +15,7 @@ interface SiteFooterProps {
 export const SiteFooter: React.FC<SiteFooterProps> = ({
   onGoHome,
   onGoMap,
+  onGoMyRoutes,
   onGoFaq,
   onToast,
 }) => {
@@ -84,15 +85,15 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
             </div>
           </div>
 
-          {/* 列 2：关于我们 */}
+          {/* 列 2：探索导航（全部指向真实页面） */}
           <div className="lg:col-span-2">
-            <h4 className="text-[14px] font-bold text-white mb-3.5">关于我们</h4>
+            <h4 className="text-[14px] font-bold text-white mb-3.5">探索导航</h4>
             <ul className="space-y-2.5 text-[13px] text-white/75">
               {[
-                { label: '品牌介绍', action: onGoHome },
-                { label: '本地达人计划', action: () => onToast('达人共创计划筹备中，敬请期待') },
-                { label: '加入我们', action: () => onToast('欢迎关注后续开放的社区共创岗位') },
-                { label: '媒体合作', action: () => onToast('合作事宜请通过「常见问题」页留言') },
+                { label: '首页抽签', action: onGoHome },
+                { label: '探索地图', action: onGoMap },
+                { label: '我的自选与卡册', action: onGoMyRoutes },
+                { label: '人气榜单', action: () => { window.location.hash = '#/rankings'; } },
               ].map((item) => (
                 <li key={item.label}>
                   <button
@@ -107,15 +108,15 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
             </ul>
           </div>
 
-          {/* 列 3：帮助中心 */}
+          {/* 列 3：帮助中心（全部指向真实页面） */}
           <div className="lg:col-span-2">
             <h4 className="text-[14px] font-bold text-white mb-3.5">帮助中心</h4>
             <ul className="space-y-2.5 text-[13px] text-white/75">
               {[
                 { label: '常见问题', action: onGoFaq },
-                { label: '路线使用指南', action: onGoMap },
-                { label: '意见反馈', action: onGoFaq },
-                { label: '版本更新', action: () => onToast('当前版本 v2.8：1:1 官网级重构 + 29 条精选路线') },
+                { label: '沪逛论坛', action: () => { window.location.hash = '#/forum'; } },
+                { label: '路线规划器', action: onGoMap },
+                { label: '隐私说明', action: () => setPolicyModal('隐私政策') },
               ].map((item) => (
                 <li key={item.label}>
                   <button

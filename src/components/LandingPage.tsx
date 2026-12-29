@@ -439,35 +439,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            {/* 7. 底部社会认同区 */}
-            <div className="flex items-center gap-3 pt-2">
-              <div className="flex -space-x-2">
-                {['#1E4D3B', '#B84A39', '#C88A3E'].map((bg, i) => (
-                  <span
-                    key={bg}
-                    style={{ backgroundColor: bg }}
-                    className="w-7 h-7 rounded-full border-2 border-[#FAF7F0] text-white text-[10px] font-bold flex items-center justify-center"
-                  >
-                    {['林', '陈', '周'][i]}
-                  </span>
-                ))}
-              </div>
-              <div className="leading-tight">
-                <div className="text-[12.5px] font-semibold text-[#2C3531] flex items-center gap-2">
-                  <span>12,430 人已摇到本周路线</span>
-                  <a
-                    href="#/my-routes"
-                    className="text-[11px] font-semibold text-[#1E4D3B] bg-[#EBF0E8] px-2 py-0.5 rounded-full hover:underline"
-                  >
-                    已收集 {collectedIds.length}/{RECOMMENDED_ROUTES.length} 张卡
-                  </a>
-                </div>
-                <div className="flex items-center gap-0.5 mt-0.5 text-[#B84A39]">
-                  {[0, 1, 2, 3, 4].map((s) => (
-                    <Star key={s} className="w-3 h-3 fill-[#B84A39]" />
-                  ))}
-                </div>
-              </div>
+            {/* 7. 底部真实数据说明区（去掉硬编码社交证明数字） */}
+            <div className="flex items-center flex-wrap gap-2.5 pt-2 text-[12.5px] text-[#5C6B63]">
+              <span className="font-semibold text-[#2C3531]">
+                收录 {ALL_POIS.length} 个实拍点位 · {RECOMMENDED_ROUTES.length} 条精选路线
+              </span>
+              <a
+                href="#/my-routes"
+                className="text-[11px] font-semibold text-[#1E4D3B] bg-[#EBF0E8] px-2.5 py-0.5 rounded-full hover:underline"
+              >
+                已收集 {collectedIds.length}/{RECOMMENDED_ROUTES.length} 张卡
+              </a>
             </div>
           </div>
 
@@ -774,7 +756,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       {card.title}
                     </h3>
                     <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#C88A3E] tabular-nums">
-                      {card.rating} ★ <span className="text-[#6B756F] font-normal">({card.reviews})</span>
+                      {card.area}
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2 text-[11px] text-[#6B756F] truncate">

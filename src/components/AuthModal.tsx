@@ -8,6 +8,31 @@ export interface MockUser {
 }
 
 const AUTH_STORAGE_KEY = 'huguang_auth_user_v1';
+const AUTH_ACCOUNTS_KEY = 'huguang_auth_accounts_v1';
+
+interface StoredAccount {
+  email: string;
+  password: string;
+  nickname: string;
+  createdAt: number;
+}
+
+function loadAccounts(): StoredAccount[] {
+  try {
+    const raw = localStorage.getItem(AUTH_ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as StoredAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAccounts(list: StoredAccount[]): void {
+  try {
+    localStorage.setItem(AUTH_ACCOUNTS_KEY, JSON.stringify(list));
+  } catch {
+    // 忽略配额错误
+  }
+}
 
 export function loadMockUser(): MockUser | null {
   try {
@@ -85,16 +110,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    const user: MockUser = {
-      email: cleanEmail,
-      nickname: cleanEmail.split('@')[0].slice(0, 12) || '沪逛漫游者',
-      loggedInAt: Date.now(),
-    };
-    saveMockUser(user);
-    onSuccess(
-      user,
-      mode === 'login' ? `欢迎回来，${user.nickname}` : `注册成功，欢迎加入沪逛`
-    );
+    const accounts = loadAccounts();
+    if (mode === 'register') {
+      if (accounts.some((a) => a.email.toLowerCase() === cleanEmail.toLowerCase())) {
+        setError('该邮箱已在本地注册，请直接切换到登录');
+        return;
+      }
+      const nickname = cleanEmail.split('@')[0].slice(0, 12) || '沪逛漫游者';
+      const nextAccounts: StoredAccount[] = [
+        { email: cleanEmail, password, nickname, createdAt: Date.now() },
+        ...accounts,
+      ];
+      saveAccounts(nextAccounts);
+      const user: MockUser = { email: cleanEmail, nickname, loggedInAt: Date.now() };
+      saveMockUser(user);
+      onSuccess(user, `注册成功（本地演示账号），欢迎加入沪逛`);
+    } else {
+      const found = accounts.find((a) => a.email.toLowerCase() === cleanEmail.toLowerCase());
+      if (!found) {
+        setError('未找到该本地演示账号，请先注册');
+        return;
+      }
+      if (found.password !== password) {
+        setError('密码不正确，请重试');
+        return;
+      }
+      const user: MockUser = { email: found.email, nickname: found.nickname, loggedInAt: Date.now() };
+      saveMockUser(user);
+      onSuccess(user, `欢迎回来，${user.nickname}`);
+    }
     setEmail('');
     setPassword('');
     setCode('');
@@ -136,9 +180,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === 'login' ? '登录沪逛账号' : '免费注册沪逛'}
         </h3>
         <p className="mt-1 text-[12px] text-[#5C6B63]">
-          {mode === 'login'
-            ? '同步收藏路线、自选草稿与 16 区漫游印章护照'
-            : '当前为前端体验版（LocalStorage 模拟登录态）'}
+          演示版（LocalStorage 本地账号）：仅保存在当前浏览器，不上传服务器。
         </p>
 
         {/* 登录 / 注册切换 */}

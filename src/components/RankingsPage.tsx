@@ -40,13 +40,16 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ onImportPreset, onTo
 
   const enriched = useMemo(
     () =>
-      RECOMMENDED_ROUTES.map((route, idx) => ({
-        route,
-        summary: computeRouteSummary(route, ALL_POIS),
-        preset: toPresetRoute(route, ALL_POIS),
-        baseScore: 120 - idx * 3 + (votes[route.id] || 0) * 5,
-        voteCount: 30 + ((idx * 17) % 85) + (votes[route.id] || 0),
-      })),
+      RECOMMENDED_ROUTES.map((route) => {
+        const localVotes = votes[route.id] || 0;
+        const summary = computeRouteSummary(route, ALL_POIS);
+        return {
+          route,
+          summary,
+          preset: toPresetRoute(route, ALL_POIS),
+          voteCount: localVotes,
+        };
+      }),
     [votes]
   );
 
@@ -62,7 +65,7 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ onImportPreset, onTo
             item.route.scenes.some((s) => /约会|摄影|氛围/.test(s)) ||
             /梧桐|滨江|夜景|蓝调|甜爱/.test(item.route.name)
         )
-        .sort((a, b) => b.baseScore - a.baseScore)
+        .sort((a, b) => b.voteCount - a.voteCount || a.summary.totalDistanceKm - b.summary.totalDistanceKm)
         .slice(0, 8);
     }
     if (tab === 'rainy') {
@@ -73,10 +76,12 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ onImportPreset, onTo
             item.route.category === 'shopping' ||
             item.route.scenes.some((s) => /雨天|室内/.test(s))
         )
-        .sort((a, b) => b.baseScore - a.baseScore)
+        .sort((a, b) => b.voteCount - a.voteCount || a.summary.totalDistanceKm - b.summary.totalDistanceKm)
         .slice(0, 8);
     }
-    return [...enriched].sort((a, b) => b.baseScore - a.baseScore).slice(0, 10);
+    return [...enriched]
+      .sort((a, b) => b.voteCount - a.voteCount || a.summary.totalCost - b.summary.totalCost)
+      .slice(0, 10);
   }, [enriched, tab]);
 
   return (
@@ -90,7 +95,7 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ onImportPreset, onTo
             <Award className="w-6 h-6 text-[#B84A39]" /> 人气榜单 & 路线 PK
           </h1>
           <p className="text-[13px] text-[#5C6B63] mt-1">
-            真实数据驱动排序，给你心仪的路线投一票。
+            仅按本设备本地投票与真实里程/花费排序（示例数据模式，未接入全网票数）。
           </p>
         </div>
 

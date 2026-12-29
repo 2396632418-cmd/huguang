@@ -305,7 +305,25 @@ export const ForumPage: React.FC<ForumPageProps> = ({ onImportPreset, onToast })
         </div>
       </div>
 
-      {/* 帖子列表 */}
+      {/* 帖子列表（含空筛选状态提示） */}
+      {filteredPosts.length === 0 ? (
+        <div className="rounded-2xl bg-[#FAF8F2] border border-dashed border-[#1E4D3B]/30 p-12 text-center space-y-3">
+          <div className="text-[15px] font-bold text-[#1E4D3B]">当前筛选条件下暂无帖子</div>
+          <p className="text-[12.5px] text-[#5C6B63]">
+            可以放宽区域或预算条件，或者自己发布一条路线笔记。
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setAreaFilter('全部');
+              setBudgetFilter('all');
+            }}
+            className="px-4 py-2 rounded-full bg-[#1E4D3B] hover:bg-[#163A2C] text-white text-[12px] font-semibold cursor-pointer"
+          >
+            重置筛选
+          </button>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredPosts.map((post) => {
           const liked = likedIds.includes(post.id);
@@ -378,6 +396,7 @@ export const ForumPage: React.FC<ForumPageProps> = ({ onImportPreset, onToast })
           );
         })}
       </div>
+      )}
 
       {/* 发布路线弹窗（含原创确认与图片审核声明） */}
       {showPublish && (
