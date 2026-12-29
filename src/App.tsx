@@ -59,6 +59,9 @@ import { SpecialTopicPage } from './components/SpecialTopicPage';
 import { ShareVotePage } from './components/ShareVotePage';
 import { RankingsPage } from './components/RankingsPage';
 import { ForumPage } from './components/ForumPage';
+import { CuratedRoutesPage } from './components/CuratedRoutesPage';
+import { RECOMMENDED_ROUTES } from './data/recommendedRoutes';
+import { computeRouteSummary, toPresetRoute } from './utils/routeMatcher';
 import { StampSvg } from './components/StampSvg';
 import { Toast } from './components/Toast';
 import { decodeRouteShare, encodeRouteCode } from './utils/routeShare';
@@ -68,11 +71,12 @@ import {
   recordStampInPassport,
 } from './utils/passport';
 
-type ViewMode = 'home' | 'map' | 'my-routes' | 'faq' | 'route' | 'special' | 'share' | 'rankings' | 'forum';
+type ViewMode = 'home' | 'map' | 'routes' | 'my-routes' | 'faq' | 'route' | 'special' | 'share' | 'rankings' | 'forum';
 
 function getInitialView(): ViewMode {
   const h = window.location.hash;
   if (h.startsWith('#/map')) return 'map';
+  if (h.startsWith('#/routes')) return 'routes';
   if (h.startsWith('#/my-routes')) return 'my-routes';
   if (h.startsWith('#/faq')) return 'faq';
   if (h.startsWith('#/route')) return 'route';
@@ -204,6 +208,8 @@ export function App() {
     window.location.hash =
       next === 'map'
         ? '#/map'
+        : next === 'routes'
+        ? '#/routes'
         : next === 'my-routes'
         ? '#/my-routes'
         : next === 'faq'
@@ -892,6 +898,88 @@ export function App() {
           onToast={showToast}
         />
       ) : view === 'route' ? (
+        (() => {
+          const hashRouteId = window.location.hash.replace(/^#\/route\/?/, '').split('?')[0];
+          const matchedRecommended =
+            hashRouteId && hashRouteId !== 'current'
+              ? RECOMMENDED_ROUTES.find((r) => r.id === hashRouteId)
+              : undefined;
+          if (matchedRecommended) {
+            const preset = toPresetRoute(matchedRecommended, ALL_POIS);
+            const recStops: RouteStop[] = preset.poiIds
+              .map((id) => ALL_POIS.find((p) => p.id === id))
+              .filter((p): p is PoiItem => Boolean(p))
+              .map((poi) => {
+                const st = createStopFromPoi(poi, preset.notes?.[poi.id]);
+                const stay = preset.stopStayMinutes?.[poi.id];
+                if (typeof stay === 'number' && stay > 0) st.stayMinutes = stay;
+                return st;
+              });
+            const recSummary = computeRouteSummary(matchedRecommended, ALL_POIS);
+            const recStart = preset.defaultStartTime ?? (preset.isNightRoute ? '16:30' : '09:30');
+            const recTimeline = buildItineraryTimeline(recStops, combinedPois, {
+              startTime: recStart,
+              mode: recSummary.travelMode,
+              includeLunch: !preset.isNightRoute && recStops.length >= 4,
+            });
+            return (
+              <RouteTicketView
+                routeId={matchedRecommended.id}
+                routeTitle={matchedRecommended.name}
+                subtitle={matchedRecommended.note}
+                stops={recStops}
+                allPois={combinedPois}
+                timeline={recTimeline}
+                travelMode={recSummary.travelMode}
+                totalDistanceKm={recTimeline.totalDistanceKm}
+                isFavorite={favoriteRouteIds.includes(matchedRecommended.id)}
+                onBack={() => navigateTo('routes')}
+                onToggleFavorite={() => handleToggleFavoriteRoute(matchedRecommended.id)}
+                onShare={async () => {
+                  const code = encodeRouteCode(recStops, recSummary.travelMode, combinedPois);
+                  const ok = await copyToClipboard(
+                    code
+                      ? `我在「沪逛」发现一套上海漫游路线「${matchedRecommended.name}」，输入口令 ${code} 即可抄作业！`
+                      : `我在「沪逛」发现一套上海漫游路线「${matchedRecommended.name}」`
+                  );
+                  showToast(ok ? `已复制分享口令 ${code || ''}` : '复制失败，请检查剪贴板权限');
+                }}
+                onOpenPoster={() => {
+                  handleImportPreset(preset);
+                  setPosterOpen(true);
+                }}
+                onCopyWechatCopy={async () => {
+                  const totalCost = Math.round(recTimeline.totalTicketCost + recTimeline.totalTransportCost);
+                  const text = generateWechatGroupCopy(
+                    matchedRecommended.name,
+                    recStart,
+                    recTimeline,
+                    {
+                      totalDistanceKm: recTimeline.totalDistanceKm,
+                      travelMinutes: recTimeline.totalTransportMinutes,
+                      stayMinutes: recTimeline.totalStayMinutes,
+                      totalMinutes: recTimeline.totalMinutes,
+                      autoCost: totalCost,
+                      effectiveCost: totalCost,
+                      stopCount: recStops.length,
+                      categoryCounts: { landmark: 0, park: 0, shopping: 0, citywalk: 0, cafe: 0, custom: 0 },
+                      routeColor: '#1E4D3B',
+                    },
+                    recSummary.travelMode
+                  );
+                  const ok = await copyToClipboard(text);
+                  showToast(ok ? '已复制行程文字版！' : '复制失败，请检查剪贴板权限');
+                }}
+                onCopyXiaohongshuCopy={async () => {
+                  const text = `📍 ${matchedRecommended.name}\n${matchedRecommended.note}\n全程约 ${recTimeline.totalDistanceKm} km · ${recStops.length} 站`;
+                  const ok = await copyToClipboard(text);
+                  showToast(ok ? '已复制小红书文案！' : '复制失败，请检查剪贴板权限');
+                }}
+                onToast={showToast}
+              />
+            );
+          }
+          return (
         <RouteTicketView
           routeId={initialRoute.id}
           routeTitle={routeTitle}
@@ -922,11 +1010,15 @@ export function App() {
           onCopyXiaohongshuCopy={handleCopyCopywriting}
           onToast={showToast}
         />
+          );
+        })()
       ) : view !== 'map' ? (
         <div className="min-h-screen flex flex-col bg-[#F6F3EB] text-[#1F2924]">
           <SiteHeader
             activeNav={
-              view === 'my-routes'
+              view === 'routes'
+                ? 'presets'
+                : view === 'my-routes'
                 ? 'my-routes'
                 : view === 'faq'
                 ? 'faq'
@@ -936,16 +1028,7 @@ export function App() {
             }
             user={authUser}
             onGoHome={() => navigateTo('home')}
-            onGoPresets={() => {
-              if (view !== 'home') {
-                navigateTo('home');
-                window.setTimeout(() => {
-                  document.getElementById('landing-presets')?.scrollIntoView({ behavior: 'smooth' });
-                }, 120);
-              } else {
-                document.getElementById('landing-presets')?.scrollIntoView({ behavior: 'smooth' });
-              }
-            }}
+            onGoPresets={() => navigateTo('routes')}
             onGoMap={() => navigateTo('map')}
             onGoForum={() => navigateTo('forum')}
             onGoMyRoutes={() => navigateTo('my-routes')}
@@ -976,6 +1059,18 @@ export function App() {
                 favoriteRouteIds={favoriteRouteIds}
                 onToggleFavoriteRoute={handleToggleFavoriteRoute}
                 passportCount={passport.stampedPoiIds.length}
+              />
+            )}
+
+            {view === 'routes' && (
+              <CuratedRoutesPage
+                favoriteRouteIds={favoriteRouteIds}
+                onToggleFavoriteRoute={handleToggleFavoriteRoute}
+                onOpenRouteDetail={(route) => {
+                  setView('route');
+                  window.location.hash = `#/route/${route.id}`;
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 

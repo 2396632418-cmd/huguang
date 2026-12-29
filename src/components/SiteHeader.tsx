@@ -32,8 +32,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [menuOpen, setMenuOpen] = React.useState(false);
   const navItems: Array<{ key: SiteNavKey; label: string; action: () => void }> = [
     { key: 'home', label: '首页', action: onGoHome },
-    { key: 'presets', label: '精选路线', action: onGoPresets },
     { key: 'map', label: '探索地图', action: onGoMap },
+    { key: 'presets', label: '精选路线', action: onGoPresets },
     { key: 'forum', label: '论坛', action: onGoForum },
     { key: 'my-routes', label: '我的自选', action: onGoMyRoutes },
     { key: 'faq', label: '常见问题', action: onGoFaq },
